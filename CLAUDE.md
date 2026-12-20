@@ -67,7 +67,7 @@ prospective client to read.
 
 ## Progress
 
-Last updated 2026-12-20. Steps 1-6 done; 91 offline tests pass; `ruff` clean.
+Last updated 2026-12-20. Steps 1-7 done; 91 offline tests pass; `ruff` clean.
 
 - [x] Step 1: repo bootstrap (uv 0.14 installed via winget; `uv sync` works). Commit `17bc6ee`.
 - [x] Step 2: `packages/llm-core`: `LLMClient`, httpx `AnthropicClient` (API version
@@ -98,8 +98,16 @@ Last updated 2026-12-20. Steps 1-6 done; 91 offline tests pass; `ruff` clean.
   CLI `serve [--dry-run] [--port]` and `demo [--dry-run] [--limit]` (starts uvicorn on a free
   port, posts samples, re-posts one to show the duplicate; uses a fresh `crm-demo*.db`).
   Live demo 2026-12-20: 6 messages, USD 0.0023, the repeat cost nothing.
-- [ ] Step 7: Docker. Next; the user installs Docker Desktop first.
-- [ ] Steps 8-9: n8n, README.
+- [x] Step 7: Docker Desktop installed by the user (Docker 29, Compose v5). Repo-root
+  `.dockerignore`; `projects/workflow-automation/Dockerfile` (uv 0.14 binary, two-stage,
+  `uv sync --frozen --no-dev --package workflow-automation --extra sheets`, non-root user,
+  healthcheck on /health, ~57 MB); `compose.yaml` (build context `../..`, optional `.env`,
+  CRM in named volume `crm-data` at /data, `./secrets` mounted read-only, port bound to
+  127.0.0.1). `serve` reads `DRY_RUN=1` from the environment. Checked 2026-12-20: dry-run
+  demo in the container, live `docker compose up` (healthy, one real form triaged,
+  ticket kept across a restart).
+- [ ] Step 8: n8n workflow (compose profile `n8n`). Next.
+- [ ] Step 9: README.
 
 Open items:
 - The user's Anthropic key is set in `projects/workflow-automation/.env` and works.
@@ -120,6 +128,9 @@ Notes:
   URLs contain the bot token.
 - The workflow-automation key is read from `projects/workflow-automation/.env`, falling back
   to the repo root `.env`.
+- Docker: the image keeps the source layout (`/app/projects/workflow-automation`) because
+  `config.PROJECT_DIR` and `samples.SAMPLES_PATH` are computed from `__file__`; workspace
+  members are installed editable. Do not switch to `--no-editable` without changing that.
 - Run all `uv` commands from the repo root `ai-portfolio/`, not its parent folder.
 - Add each new workspace member to the root `dev` group and `[tool.uv.sources]`, so a plain
   `uv run` installs it.

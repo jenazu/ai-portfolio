@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import socket
 import sys
 import threading
@@ -127,7 +128,9 @@ def cmd_serve(args: argparse.Namespace) -> int:
     secret = settings.webhook_secret.get_secret_value() if settings.webhook_secret else None
     if secret is None and args.host not in ("127.0.0.1", "localhost"):
         print("Warning: WEBHOOK_SECRET is not set, so anyone who can reach this port can post.")
-    print(f"CRM: {pipeline.crm.path}\nDocs: http://{args.host}:{args.port}/docs\n")
+    mode = "dry run (fake model)" if args.dry_run else f"live ({args.model})"
+    shown_host = "localhost" if args.host == "0.0.0.0" else args.host
+    print(f"Mode: {mode}\nCRM: {pipeline.crm.path}\nDocs: http://{shown_host}:{args.port}/docs\n")
     uvicorn.run(create_app(pipeline, webhook_secret=secret), host=args.host, port=args.port)
     return 0
 
@@ -276,7 +279,12 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--model", default=DEFAULT_MODEL)
     sv.add_argument("--host", default="127.0.0.1")
     sv.add_argument("--port", type=int, default=8000)
-    sv.add_argument("--dry-run", action="store_true", help="Fake model; nothing leaves the PC.")
+    sv.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=os.environ.get("DRY_RUN", "").lower() in ("1", "true", "yes"),
+        help="Fake model; nothing leaves the PC. Also on when DRY_RUN=1.",
+    )
     sv.add_argument("-v", "--verbose", action="store_true", help="Log every LLM call.")
 
     dm = sub.add_parser("demo", help="Start the API and post sample messages to its webhooks.")

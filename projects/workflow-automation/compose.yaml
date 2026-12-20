@@ -1,0 +1,30 @@
+# Run from this folder:
+#   docker compose up --build            live (needs ANTHROPIC_API_KEY in .env)
+#   DRY_RUN=1 docker compose up --build  fake model, no key ($env:DRY_RUN=1 in PowerShell)
+#   docker compose run --rm api demo --dry-run
+# API docs: http://localhost:8000/docs
+
+name: workflow-automation
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: projects/workflow-automation/Dockerfile
+    image: workflow-automation:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CRM_DB_PATH: /data/crm.db
+      DRY_RUN: ${DRY_RUN:-}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - crm-data:/data
+      # Google service-account key, if you enable Sheets (folder is gitignored).
+      - ./secrets:/app/projects/workflow-automation/secrets:ro
+    restart: unless-stopped
+
+volumes:
+  crm-data:
