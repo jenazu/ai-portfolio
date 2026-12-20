@@ -12,12 +12,14 @@ link-mode = "copy"
 # Workspace members are listed here so a plain `uv sync` / `uv run` installs them.
 dev = [
     "llm-core",
+    "workflow-automation",
     "pytest>=8",
     "ruff>=0.8",
 ]
 
 [tool.uv.sources]
 llm-core = { workspace = true }
+workflow-automation = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -27,7 +29,8 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["llm_core"]
+known-first-party = ["llm_core", "workflow_automation"]
 
 [tool.pytest.ini_options]
-addopts = "-q"
+# importlib mode: test files in different projects may share a name.
+addopts = "-q --import-mode=importlib"

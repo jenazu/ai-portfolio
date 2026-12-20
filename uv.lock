@@ -5,6 +5,7 @@ requires-python = ">=3.12"
 [manifest]
 members = [
     "llm-core",
+    "workflow-automation",
 ]
 
 [manifest.dependency-groups]
@@ -12,6 +13,7 @@ dev = [
     { name = "llm-core", editable = "packages/llm-core" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.8" },
+    { name = "workflow-automation", editable = "projects/workflow-automation" },
 ]
 
 [[package]]
@@ -361,4 +363,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz", hash = "sha256:7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7", size = 81194, upload-time = "2026-11-04T14:13:23.774Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl", hash = "sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39", size = 14874, upload-time = "2026-11-04T14:13:22.616Z" },
+]
+
+[[package]]
+name = "workflow-automation"
+version = "0.1.0"
+source = { editable = "projects/workflow-automation" }
+dependencies = [
+    { name = "llm-core" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "llm-core", editable = "packages/llm-core" },
+    { name = "pydantic", specifier = ">=2.14.4" },
 ]

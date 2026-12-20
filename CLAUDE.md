@@ -72,7 +72,11 @@ prospective client to read.
   `2026-10-21`, Bearer auth, retries), `FakeLLM`, `pricing.toml` (verified 2026-12-20),
   `CostTracker` with budget, cost log line per call; 18 offline tests. A live check
   (`uv run python -m llm_core.smoke`) still needs the user's key in `.env`.
-- [ ] Step 3: Pydantic schemas and synthetic emails/forms (next)
+- [x] Step 3: `workflow_automation/schemas.py` (InboundMessage, TriageResult, ExtractedFields,
+  ExpectedTriage; 8 categories, 4 priorities with written rules) and 18 labeled synthetic
+  messages in `data/samples.json` for the fictional Harbor & Pine Interiors (12 email, 6 web
+  form, one in Spanish). Free-text labels such as `product` need fuzzy matching in eval.
+- [ ] Step 4: classification/summary/extraction pipeline, prompts, tests, `eval` (next)
 
 Notes:
 - Run all `uv` commands from the repo root `ai-portfolio/`, not its parent folder.

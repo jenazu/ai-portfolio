@@ -1,0 +1,409 @@
+[
+  {
+    "message": {
+      "id": "em-001",
+      "source": "email",
+      "received_at": "2026-12-14T09:12:00-08:00",
+      "sender_name": "Maya Fernandes",
+      "sender_email": "maya.fernandes@kestrel-analytics.example",
+      "subject": "Office fit-out for our new space",
+      "body": "Hi Harbor & Pine team,\n\nKestrel Analytics is moving into a new office on SE Water Ave in Portland and we need a full fit-out for 25 people: sit-stand desks, task chairs, two meeting rooms and a small lounge area.\n\nOur budget is roughly $35,000-40,000 and we need everything installed by February 15, 2027, when the lease starts. Could you send a proposal and let us know if a site visit next week is possible?\n\nBest,\nMaya Fernandes\nOperations Manager, Kestrel Analytics\n+1 503-555-0142"
+    },
+    "expected": {
+      "category": "sales_lead",
+      "priority": "high",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Maya Fernandes",
+        "company": "Kestrel Analytics",
+        "phone": "+1 503-555-0142",
+        "product": "office fit-out",
+        "amount_usd": 40000,
+        "deadline": "2027-02-15",
+        "city": "Portland"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "wf-002",
+      "source": "web_form",
+      "received_at": "2026-12-14T13:40:00-08:00",
+      "sender_name": "Daniel Okafor",
+      "sender_email": "d.okafor@mailbox.example",
+      "subject": "Website contact form: custom furniture",
+      "body": "I'd love a custom walnut dining table that seats 8, ideally with a live edge. Is that something you make? I'm hoping to have it by spring.",
+      "form_fields": {
+        "name": "Daniel Okafor",
+        "email": "d.okafor@mailbox.example",
+        "interest": "Custom furniture",
+        "budget": "$2,500-3,500",
+        "timeline": "Spring 2027"
+      }
+    },
+    "expected": {
+      "category": "sales_lead",
+      "priority": "normal",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Daniel Okafor",
+        "product": "custom walnut dining table",
+        "amount_usd": 3500
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-003",
+      "source": "email",
+      "received_at": "2026-12-15T08:05:00-08:00",
+      "sender_name": "Sofia Marchetti",
+      "sender_email": "sofia@littlefernbistro.example",
+      "subject": "Quote for 60 dining chairs",
+      "body": "Hello,\n\nI own Little Fern Bistro in Seattle and we are renovating our dining room. We need 60 stackable dining chairs, preferably in light oak with upholstered seats that are easy to clean.\n\nCould you quote us for 60 units, including delivery to Seattle? We reopen on March 1, 2027, so the chairs need to arrive before then.\n\nThank you,\nSofia Marchetti"
+    },
+    "expected": {
+      "category": "sales_lead",
+      "priority": "normal",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Sofia Marchetti",
+        "company": "Little Fern Bistro",
+        "product": "stackable dining chairs",
+        "deadline": "2027-03-01",
+        "city": "Seattle"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "wf-004",
+      "source": "web_form",
+      "received_at": "2026-12-15T19:22:00-08:00",
+      "sender_name": "Ava Lindqvist",
+      "sender_email": "ava.lindqvist@post.example",
+      "subject": "Website contact form: catalog request",
+      "body": "Just browsing for now. Could you email me your outdoor furniture catalog and price list? No rush.",
+      "form_fields": {
+        "name": "Ava Lindqvist",
+        "email": "ava.lindqvist@post.example",
+        "interest": "Outdoor furniture",
+        "budget": "",
+        "timeline": "Not sure yet"
+      }
+    },
+    "expected": {
+      "category": "sales_lead",
+      "priority": "low",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Ava Lindqvist",
+        "product": "outdoor furniture catalog"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-005",
+      "source": "email",
+      "received_at": "2026-12-16T07:48:00-08:00",
+      "sender_name": "Priya Raman",
+      "sender_email": "priya.raman@inbox.example",
+      "subject": "Order HP-10482 arrived with a cracked glass top",
+      "body": "Hi,\n\nMy coffee table (order HP-10482) was delivered yesterday, but the glass top has a crack running across one corner. I've attached photos.\n\nWe're hosting family for a party on December 28 and I'd really like a replacement top before then. Can you let me know what the options are?\n\nThanks,\nPriya Raman"
+    },
+    "expected": {
+      "category": "support",
+      "priority": "high",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Priya Raman",
+        "reference_id": "HP-10482",
+        "product": "coffee table",
+        "deadline": "2026-12-28"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "wf-006",
+      "source": "web_form",
+      "received_at": "2026-12-16T11:15:00-08:00",
+      "sender_name": "Marcus Chen",
+      "sender_email": "marcus.chen@webmail.example",
+      "subject": "Website contact form: order help",
+      "body": "The bookshelf from my order HP-10391 came without the assembly instructions. Is there a PDF I can download? Everything else looks fine.",
+      "form_fields": {
+        "name": "Marcus Chen",
+        "email": "marcus.chen@webmail.example",
+        "order_number": "HP-10391",
+        "topic": "Assembly"
+      }
+    },
+    "expected": {
+      "category": "support",
+      "priority": "normal",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Marcus Chen",
+        "reference_id": "HP-10391",
+        "product": "bookshelf"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-007",
+      "source": "email",
+      "received_at": "2026-12-16T15:30:00-08:00",
+      "sender_name": "Lucía Herrera",
+      "sender_email": "lucia.herrera@correo.example",
+      "subject": "Consulta sobre la entrega del pedido HP-10517",
+      "body": "Hola,\n\nHice el pedido HP-10517 (un escritorio de roble) hace diez días y todavía no he recibido información sobre la fecha de entrega. ¿Me pueden decir cuándo llegará?\n\nGracias,\nLucía Herrera"
+    },
+    "expected": {
+      "category": "support",
+      "priority": "normal",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Lucía Herrera",
+        "reference_id": "HP-10517",
+        "product": "oak desk"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-008",
+      "source": "email",
+      "received_at": "2026-12-17T09:02:00-08:00",
+      "sender_name": "Tom Becker",
+      "sender_email": "accounts@beckerdental.example",
+      "subject": "Charged twice for INV-2291",
+      "body": "Hello,\n\nOur card was charged twice for invoice INV-2291 ($1,280.00), once on December 12 and again on December 13. Please refund the duplicate charge as soon as possible.\n\nRegards,\nTom Becker\nOffice Manager, Becker Dental Group"
+    },
+    "expected": {
+      "category": "billing",
+      "priority": "high",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Tom Becker",
+        "company": "Becker Dental Group",
+        "reference_id": "INV-2291",
+        "amount_usd": 1280
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-009",
+      "source": "email",
+      "received_at": "2026-12-17T10:45:00-08:00",
+      "sender_name": "Jonas Weber",
+      "sender_email": "finance@auroralabs.example",
+      "subject": "Updated invoice with VAT number",
+      "body": "Hi,\n\nCould you reissue invoice INV-2304 with our VAT number (DE123456789) and our full company name, Aurora Labs GmbH? Our accounting team needs it for the year-end close.\n\nMany thanks,\nJonas Weber"
+    },
+    "expected": {
+      "category": "billing",
+      "priority": "normal",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Jonas Weber",
+        "company": "Aurora Labs GmbH",
+        "reference_id": "INV-2304"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-010",
+      "source": "email",
+      "received_at": "2026-12-17T17:58:00-08:00",
+      "sender_name": "Greg Lawson",
+      "sender_email": "greg.lawson@homemail.example",
+      "subject": "Your delivery crew damaged my floor",
+      "body": "I'm extremely upset. Your crew delivered my sofa today (order HP-10455) and gouged my hardwood floor and put a hole in the hallway wall while carrying it in.\n\nI want a manager to call me today at 971-555-0187. If this isn't resolved I will dispute the charge with my bank and post reviews about this.\n\nGreg Lawson"
+    },
+    "expected": {
+      "category": "complaint",
+      "priority": "urgent",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Greg Lawson",
+        "phone": "971-555-0187",
+        "reference_id": "HP-10455",
+        "product": "sofa"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "wf-011",
+      "source": "web_form",
+      "received_at": "2026-12-18T08:20:00-08:00",
+      "sender_name": "Nadia Haddad",
+      "sender_email": "nadia.haddad@fastmail.example",
+      "subject": "Website contact form: late order",
+      "body": "My order HP-10402 is now two weeks past the promised delivery date and nobody has answered my last two emails. I need a firm delivery date or a refund.",
+      "form_fields": {
+        "name": "Nadia Haddad",
+        "email": "nadia.haddad@fastmail.example",
+        "order_number": "HP-10402",
+        "topic": "Delivery"
+      }
+    },
+    "expected": {
+      "category": "complaint",
+      "priority": "high",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Nadia Haddad",
+        "reference_id": "HP-10402"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-012",
+      "source": "email",
+      "received_at": "2026-12-18T12:10:00-08:00",
+      "sender_name": "Hana Kim",
+      "sender_email": "hana@studiowillow.example",
+      "subject": "Collaboration idea: small-space styling series",
+      "body": "Hi Harbor & Pine,\n\nI run Studio Willow, an interior design blog and Instagram account (about 48k followers) focused on small apartments. I'd love to feature a few of your pieces in a three-part small-space styling series this spring.\n\nWould you be open to a collaboration? Happy to share our media kit.\n\nWarmly,\nHana Kim"
+    },
+    "expected": {
+      "category": "partnership",
+      "priority": "normal",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Hana Kim",
+        "company": "Studio Willow"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-013",
+      "source": "email",
+      "received_at": "2026-12-18T14:33:00-08:00",
+      "sender_name": "Raj Patel",
+      "sender_email": "raj.patel@cascadetimber.example",
+      "subject": "Reclaimed oak supply for 2027",
+      "body": "Hello,\n\nCascade Timber Co. supplies kiln-dried reclaimed oak and walnut to furniture makers across the Pacific Northwest. We are setting 2027 wholesale rates and would like to offer you a volume contract.\n\nCould we schedule a 20-minute call in January? You can reach me at 360-555-0129.\n\nBest regards,\nRaj Patel\nSales Director, Cascade Timber Co."
+    },
+    "expected": {
+      "category": "partnership",
+      "priority": "normal",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Raj Patel",
+        "company": "Cascade Timber Co.",
+        "phone": "360-555-0129",
+        "product": "reclaimed oak and walnut"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "wf-014",
+      "source": "web_form",
+      "received_at": "2026-12-19T09:05:00-08:00",
+      "sender_name": "Elena Popescu",
+      "sender_email": "elena.popescu@mail.example",
+      "subject": "Website contact form: job application",
+      "body": "I'm applying for the upholsterer position. I have six years of experience in furniture upholstery and reupholstery, including leather work. My portfolio is linked in my CV.",
+      "form_fields": {
+        "name": "Elena Popescu",
+        "email": "elena.popescu@mail.example",
+        "phone": "503-555-0163",
+        "position": "Upholsterer",
+        "cv": "elena-popescu-cv.pdf"
+      }
+    },
+    "expected": {
+      "category": "recruiting",
+      "priority": "normal",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Elena Popescu",
+        "phone": "503-555-0163",
+        "product": "upholsterer position"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-015",
+      "source": "email",
+      "received_at": "2026-12-19T10:40:00-08:00",
+      "sender_name": "Leo Martins",
+      "sender_email": "leo.martins@student.example",
+      "subject": "Internship question",
+      "body": "Hi,\n\nI'm a second-year furniture design student. Do you offer internships in the summer? I'm not applying yet, just wondering whether to keep an eye on your careers page.\n\nThanks,\nLeo Martins"
+    },
+    "expected": {
+      "category": "recruiting",
+      "priority": "low",
+      "needs_reply": true,
+      "fields": {
+        "contact_name": "Leo Martins",
+        "product": "summer internship"
+      }
+    }
+  },
+  {
+    "message": {
+      "id": "em-016",
+      "source": "email",
+      "received_at": "2026-12-19T03:17:00-08:00",
+      "sender_name": "Rank Booster Pro",
+      "sender_email": "offers@rank-booster.example",
+      "subject": "Guaranteed #1 Google ranking in 30 days!!!",
+      "body": "Dear Business Owner,\n\nWe GUARANTEE first-page Google rankings for harborpine in only 30 days or your money back! Limited offer: 70% OFF this week only.\n\nReply YES to claim your discount."
+    },
+    "expected": {
+      "category": "spam",
+      "priority": "low",
+      "needs_reply": false,
+      "fields": {}
+    }
+  },
+  {
+    "message": {
+      "id": "em-017",
+      "source": "email",
+      "received_at": "2026-12-20T02:44:00-08:00",
+      "sender_name": "Mail Admin",
+      "sender_email": "admin@secure-mailbox-verify.example",
+      "subject": "Action required: your mailbox is 98% full",
+      "body": "Your mailbox storage is almost full and incoming messages will be rejected within 24 hours.\n\nVerify your account now to upgrade your storage for free: http://secure-mailbox-verify.example/login\n\nIT Support Team"
+    },
+    "expected": {
+      "category": "spam",
+      "priority": "low",
+      "needs_reply": false,
+      "fields": {}
+    }
+  },
+  {
+    "message": {
+      "id": "em-018",
+      "source": "email",
+      "received_at": "2026-12-20T11:05:00-08:00",
+      "sender_name": "Carol Nguyen",
+      "sender_email": "carol.nguyen@family.example",
+      "subject": "Thank you!",
+      "body": "Hi all,\n\nJust wanted to say thank you. The bench and side tables arrived last week and they look beautiful in our entryway. The delivery team was lovely too.\n\nHappy holidays,\nCarol Nguyen"
+    },
+    "expected": {
+      "category": "other",
+      "priority": "low",
+      "needs_reply": false,
+      "fields": {
+        "contact_name": "Carol Nguyen"
+      }
+    }
+  }
+]
