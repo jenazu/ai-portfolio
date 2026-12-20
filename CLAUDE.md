@@ -133,8 +133,10 @@ Open items:
 - Portfolio page `site/index.html` built 2026-12-20 (single static file, Hanken Grotesk,
   white/black/concrete with one yellow element, light and dark; SVG pipeline drawing;
   real eval and cost numbers with the self-written-samples caveat; checked at 375 px and
-  1280 px). Before publishing: the user's display name (now "Nghia" from git config) and
-  the Upwork and Contra URLs (now placeholders to the sites' home pages).
+  1280 px). Display name "Tuan Nghia" (the user's choice). Contact links point to the real
+  profiles (2026-12-20): Upwork https://www.upwork.com/freelancers/~012834037008b8fef0
+  (private until the user verifies identity, which needs a Connects purchase) and Contra
+  https://contra.com/tuan_pham_qt2hlm5e (live: projects A and B, two services).
   Not deployed: GitHub Pages needs a remote repo and a Pages workflow, since Pages serves
   only `/` or `/docs` without one. Update the project cards as projects 2 and 3 land.
 - Next: project 2, rag-assistant.
