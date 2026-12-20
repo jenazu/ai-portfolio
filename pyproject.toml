@@ -12,7 +12,7 @@ link-mode = "copy"
 # Workspace members are listed here so a plain `uv sync` / `uv run` installs them.
 dev = [
     "llm-core",
-    "workflow-automation",
+    "workflow-automation[sheets]",
     "pytest>=8",
     "ruff>=0.8",
 ]

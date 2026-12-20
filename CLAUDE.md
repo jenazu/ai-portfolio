@@ -84,11 +84,20 @@ prospective client to read.
   priority, needs_reply and fields, USD 0.0069 total (~0.00038/message), 1.75 s average.
   Possible later saving: prompt caching (about 2,600 input tokens per call, mostly the
   system prompt and schema).
-- [ ] Step 5: sinks (SQLite CRM, Google Sheets) and notifiers (console, Telegram) (next)
+- [x] Step 5: `crm.py` (SQLite contacts + tickets, unique message id = idempotency),
+  `sheets.py` (google-auth only signs the JWT, optional extra `sheets`; httpx for token and
+  Sheets API; valueInputOption=RAW against formula injection), `notifiers.py` (console,
+  Telegram plain text), `pipeline.py` (CRM is the record; other outputs best-effort),
+  `settings.py`, CLI `process [--dry-run] [--id] [--limit]`. Live run 2026-12-20: 18
+  messages into SQLite. Sheets and Telegram are tested with mocks only; the user has not
+  configured them yet.
+- [ ] Step 6: FastAPI webhooks, idempotency, `demo` command (next)
 
 Notes:
 - Claude 5.5 models reject `temperature`/`top_p`/`top_k`; steer them with `effort`. Thinking
   counts toward `max_tokens`, so leave headroom. Triage uses Haiku 5.5 at `effort="low"`.
+- CLI logging sets the `httpx` logger to WARNING: it logs full URLs at INFO, and Telegram
+  URLs contain the bot token.
 - The workflow-automation key is read from `projects/workflow-automation/.env`, falling back
   to the repo root `.env`.
 - Run all `uv` commands from the repo root `ai-portfolio/`, not its parent folder.

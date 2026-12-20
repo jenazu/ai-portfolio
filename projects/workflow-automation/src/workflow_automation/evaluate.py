@@ -11,10 +11,9 @@ from typing import Any
 
 from llm_core import LLMClient
 
-from .schemas import ExpectedTriage, LabeledSample, Priority, TriageResult
+from .schemas import PRIORITY_ORDER, ExpectedTriage, LabeledSample, TriageResult
 from .triage import TriageError, triage
 
-PRIORITY_ORDER = [Priority.LOW, Priority.NORMAL, Priority.HIGH, Priority.URGENT]
 _STOPWORDS = {"the", "and", "for", "with", "of", "a", "an"}
 
 

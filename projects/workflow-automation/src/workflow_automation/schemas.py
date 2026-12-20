@@ -46,6 +46,9 @@ class Priority(StrEnum):
     URGENT = "urgent"
 
 
+PRIORITY_ORDER = [Priority.LOW, Priority.NORMAL, Priority.HIGH, Priority.URGENT]
+
+
 class InboundMessage(BaseModel):
     """One email or web-form submission, as received."""
 
