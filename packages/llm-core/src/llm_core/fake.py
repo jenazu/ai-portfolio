@@ -20,6 +20,7 @@ class FakeCall:
     system: str | None
     model: str
     tools: list[dict[str, Any]] | None
+    output_schema: dict[str, Any] | None = None
 
 
 def _estimate_tokens(text: str) -> int:
@@ -56,8 +57,18 @@ class FakeLLM(LLMClient):
         max_tokens: int,
         temperature: float | None,
         tools: list[dict[str, Any]] | None,
+        output_schema: dict[str, Any] | None,
+        effort: str | None,
     ) -> tuple[str, Usage, str | None, list[dict[str, Any]]]:
-        self.calls.append(FakeCall(messages=messages, system=system, model=model, tools=tools))
+        self.calls.append(
+            FakeCall(
+                messages=messages,
+                system=system,
+                model=model,
+                tools=tools,
+                output_schema=output_schema,
+            )
+        )
         if callable(self._responses):
             text = self._responses(messages, system)
         else:

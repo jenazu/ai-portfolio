@@ -6,6 +6,7 @@ from .errors import LLMConfigError, LLMError, UnknownModelError
 from .fake import FakeLLM
 from .pricing import PriceTable
 from .settings import AnthropicSettings
+from .structured import strict_json_schema
 from .tracking import BudgetExceededError, CostTracker
 from .types import LLMResponse, Message, Usage
 
@@ -23,4 +24,5 @@ __all__ = [
     "PriceTable",
     "UnknownModelError",
     "Usage",
+    "strict_json_schema",
 ]

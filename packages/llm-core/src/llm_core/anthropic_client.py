@@ -54,6 +54,8 @@ class AnthropicClient(LLMClient):
         max_tokens: int,
         temperature: float | None,
         tools: list[dict[str, Any]] | None,
+        output_schema: dict[str, Any] | None,
+        effort: str | None,
     ) -> tuple[str, Usage, str | None, list[dict[str, Any]]]:
         body: dict[str, Any] = {
             "model": model,
@@ -66,6 +68,13 @@ class AnthropicClient(LLMClient):
             body["temperature"] = temperature
         if tools:
             body["tools"] = tools
+        output_config: dict[str, Any] = {}
+        if output_schema is not None:
+            output_config["format"] = {"type": "json_schema", "schema": output_schema}
+        if effort is not None:
+            output_config["effort"] = effort
+        if output_config:
+            body["output_config"] = output_config
 
         data = self._post("/v1/messages", body)
         content: list[dict[str, Any]] = data.get("content", [])

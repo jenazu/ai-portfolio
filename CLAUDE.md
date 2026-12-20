@@ -76,9 +76,17 @@ prospective client to read.
   ExpectedTriage; 8 categories, 4 priorities with written rules) and 18 labeled synthetic
   messages in `data/samples.json` for the fictional Harbor & Pine Interiors (12 email, 6 web
   form, one in Spanish). Free-text labels such as `product` need fuzzy matching in eval.
-- [ ] Step 4: classification/summary/extraction pipeline, prompts, tests, `eval` (next)
+- [x] Step 4: `triage.py` (structured outputs via `output_config.format`, one repair retry,
+  spam business rule), `prompts.py` (`triage-v1`), `evaluate.py` + CLI
+  `uv run python -m workflow_automation eval [--dry-run] [--effort] [--limit]`. llm-core
+  gained `output_schema`, `effort` and `strict_json_schema`. Live eval not run yet (no key).
+- [ ] Step 5: sinks (SQLite CRM, Google Sheets) and notifiers (console, Telegram) (next)
 
 Notes:
+- Claude 5.5 models reject `temperature`/`top_p`/`top_k`; steer them with `effort`. Thinking
+  counts toward `max_tokens`, so leave headroom. Triage uses Haiku 5.5 at `effort="low"`.
+- The workflow-automation key is read from `projects/workflow-automation/.env`, falling back
+  to the repo root `.env`.
 - Run all `uv` commands from the repo root `ai-portfolio/`, not its parent folder.
 - Add each new workspace member to the root `dev` group and `[tool.uv.sources]`, so a plain
   `uv run` installs it.
