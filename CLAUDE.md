@@ -120,6 +120,10 @@ Last updated 2026-12-20. workflow-automation done (steps 1-9); 91 offline tests 
   Missing: an n8n editor screenshot (needs a local n8n owner account; ask the user).
 
 Open items:
+- GitHub: public repo https://github.com/jenazu/ai-portfolio (account jenazu, gh CLI logged
+  in). Commits use the noreply email 100978931+jenazu@users.noreply.github.com (set in this
+  repo's git config); never commit with the personal email. Local branch
+  `backup/before-email-rewrite` keeps the old history: never push it.
 - The user's Anthropic key is set in `projects/workflow-automation/.env` and works.
 - Google Sheets and Telegram are tested with mocks only; the user has not configured them.
   Offer step-by-step setup (BotFather token and chat id; service-account JSON in `secrets/`
@@ -130,7 +134,7 @@ Open items:
   white/black/concrete with one yellow element, light and dark; SVG pipeline drawing;
   real eval and cost numbers with the self-written-samples caveat; checked at 375 px and
   1280 px). Before publishing: the user's display name (now "Nghia" from git config) and
-  the GitHub repo, Upwork and Contra URLs (now placeholders to the sites' home pages).
+  the Upwork and Contra URLs (now placeholders to the sites' home pages).
   Not deployed: GitHub Pages needs a remote repo and a Pages workflow, since Pages serves
   only `/` or `/docs` without one. Update the project cards as projects 2 and 3 land.
 - Next: project 2, rag-assistant.
