@@ -26,5 +26,6 @@ Python 3.12 · uv · FastAPI · Pydantic · pytest · Docker Compose · n8n · C
 
 ```
 packages/llm-core/        shared LLM client and cost tracking
+site/index.html           one-page portfolio (static, no build step)
 projects/<name>/          each project is self-contained: own README, .env.example, tests, compose file
 ```

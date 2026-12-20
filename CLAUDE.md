@@ -126,8 +126,14 @@ Open items:
   and the sheet shared with its client_email) when they want a live test.
 - Possible cost saving: prompt caching (about 2,600 input tokens per call, mostly the
   system prompt and schema; Haiku 5.5 caches prompts of 512+ tokens).
-- After workflow-automation is done: build the portfolio page (static `site/index.html`,
-  GitHub Pages) using the real eval numbers. Then projects 2 and 3.
+- Portfolio page `site/index.html` built 2026-12-20 (single static file, Hanken Grotesk,
+  white/black/concrete with one yellow element, light and dark; SVG pipeline drawing;
+  real eval and cost numbers with the self-written-samples caveat; checked at 375 px and
+  1280 px). Before publishing: the user's display name (now "Nghia" from git config) and
+  the GitHub repo, Upwork and Contra URLs (now placeholders to the sites' home pages).
+  Not deployed: GitHub Pages needs a remote repo and a Pages workflow, since Pages serves
+  only `/` or `/docs` without one. Update the project cards as projects 2 and 3 land.
+- Next: project 2, rag-assistant.
 
 Notes:
 - Claude 5.5 models reject `temperature`/`top_p`/`top_k`; steer them with `effort`. Thinking

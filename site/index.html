@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nghia: LLM automation portfolio</title>
+<meta name="claude:search" content="A one-page freelance portfolio for LLM integration and workflow automation. It shows a large drawing of an email and web-form triage pipeline, measured figures from the demo project, project cards, working principles and a monthly cost estimate. Styled like an architect's monograph: white, black and concrete grey with one yellow highlight.">
+<meta name="description" content="LLM integration, workflow automation and Python backends: working demos with measured cost and accuracy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  Before publishing, replace these links (search for "href" in the Contact band):
+  the GitHub repository, and your Upwork and Contra profile URLs.
+-->
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);
+  --mute:light-dark(#55554f,#a9a9a2);--plane:light-dark(#d8d8d4,#2a2a28);
+  --line:light-dark(#111111,#ededea);--soft:light-dark(#efefec,#222220);
+  --hi:#ffe600;--hi-ink:#111111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+pre,.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);max-width:20ch}
+h2{font-size:clamp(28px,3.4vw,40px);max-width:24ch}
+h3{font-size:21px;line-height:1.2}
+p{margin:0;max-width:66ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+
+/* Top bar */
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:14px}
+header b{font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+nav a{text-decoration:none;padding-block:10px}
+nav a:hover{text-decoration:underline}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,56px)}
+.lede{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.lede{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end}}
+.lede p{font-size:17px}
+.drawing{background:var(--soft);border:1px solid var(--line);padding:clamp(12px,2vw,24px)}
+.drawing .scroll>svg{display:block;width:100%;min-width:680px;height:auto}
+.drawing figcaption{margin-top:12px;font-size:14px;color:var(--mute)}
+svg text{font-family:"Hanken Grotesk",system-ui,sans-serif;fill:var(--ink)}
+svg .box{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+svg .plane{fill:var(--plane)}
+svg .edge{stroke:var(--line);stroke-width:1.5;fill:none}
+svg .dash{stroke-dasharray:5 5}
+svg .t{font-size:15px;font-weight:500}
+svg .s{font-size:12.5px;fill:var(--mute)}
+svg .hi{fill:var(--hi);stroke:var(--line);stroke-width:1.5}
+svg .hi-t{fill:var(--hi-ink);font-size:15px;font-weight:700}
+svg .hi-s{fill:var(--hi-ink);font-size:12.5px}
+
+/* Figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--line)}
+.fig{padding:20px 20px 4px 0}
+.fig b{display:block;font-size:clamp(32px,3.6vw,44px);font-weight:500;line-height:1}
+.fig span{display:block;margin-top:8px;font-size:15px;color:var(--mute);max-width:24ch}
+.note{margin-top:16px;font-size:14px;color:var(--mute)}
+
+/* Concrete band */
+.concrete{background:var(--plane)}
+.head{display:grid;gap:12px;margin-bottom:clamp(24px,3vw,40px)}
+
+/* Projects */
+.projects{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.projects{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)}}
+.proj{background:var(--bg);padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:14px}
+.status{align-self:start;font-size:13px;font-weight:700;padding:3px 10px;border:1.5px solid var(--line);border-radius:99px}
+.status.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.proj ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.stack span{font-size:13px;padding:2px 8px;background:var(--soft);border:1px solid var(--plane)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line);text-decoration:none;font-weight:700;align-self:start}
+.btn:hover{background:var(--ink);color:var(--bg)}
+
+/* Principles */
+.rules{display:grid;gap:clamp(20px,3vw,40px) clamp(24px,4vw,56px);grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.rule{border-top:1.5px solid var(--line);padding-top:14px;display:grid;gap:8px;align-content:start}
+
+/* Cost bars */
+.costs{display:grid;gap:clamp(28px,4vw,64px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.costs{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}}
+.bars{display:grid;gap:18px}
+.bar{display:grid;gap:6px}
+.bar div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar i{display:block;height:26px;background:var(--ink)}
+.bar b{font-weight:700}
+
+/* Steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.steps li{background:var(--bg);padding:20px;display:grid;gap:8px;align-content:start}
+.steps li b{font-size:18px;font-weight:500}
+
+/* Contact */
+.contact{background:var(--ink);color:var(--bg)}
+.contact .mute{color:light-dark(#c9c9c3,#55554f)}
+.contact .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.contact .btn{border-color:var(--bg)}
+.contact .btn:hover{background:var(--bg);color:var(--ink)}
+footer{padding-block:20px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap band" style="padding-block:14px">
+    <span><b>Nghia</b> <span class="mute">· LLM integration and workflow automation</span></span>
+    <nav aria-label="Sections">
+      <a href="#projects">Projects</a>
+      <a href="#how">How I work</a>
+      <a href="#cost">Cost</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="band">
+  <div class="wrap hero">
+    <div class="lede">
+      <h1>LLM workflows that run on real inboxes, forms and databases.</h1>
+      <div style="display:grid;gap:14px">
+        <p>I build Python backends that put a language model to work inside an existing process: reading and routing messages, answering from company documents, or acting through tools. Each one is tested offline, logs the cost of every call, and starts with one command.</p>
+        <p class="mute small">The drawing below is the first demo project, and it runs as shown.</p>
+      </div>
+    </div>
+
+    <figure class="drawing" style="margin:0">
+      <div class="scroll">
+      <svg viewBox="0 0 980 400" role="img" aria-labelledby="dtitle ddesc">
+        <title id="dtitle">Inbound triage pipeline</title>
+        <desc id="ddesc">A website form and inbound email go through an optional n8n workflow to webhooks on a FastAPI service. A message id seen before is answered as a duplicate at no cost. New messages are triaged by Claude Haiku into a validated JSON result, checked against business rules and stored in a SQLite CRM, then copied to Google Sheets and sent to Telegram when high or urgent.</desc>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        </defs>
+        <g style="color:var(--ink)">
+        <!-- service boundary -->
+        <rect class="plane" x="300" y="24" width="440" height="352"/>
+        <text class="s" x="316" y="48">Triage API · FastAPI · Docker</text>
+
+        <!-- inputs -->
+        <rect class="box" x="20" y="70" width="150" height="62"/>
+        <text class="t" x="36" y="97">Website form</text>
+        <text class="s" x="36" y="117">contact page</text>
+        <rect class="box" x="20" y="160" width="150" height="62"/>
+        <text class="t" x="36" y="187">Inbound email</text>
+        <text class="s" x="36" y="207">e.g. Mailgun route</text>
+        <rect class="box" x="20" y="268" width="150" height="62"/>
+        <text class="t" x="36" y="295">n8n workflow</text>
+        <text class="s" x="36" y="315">optional, escalation</text>
+
+        <path class="edge" d="M170 101 H215 V190 H315" marker-end="url(#ah)"/>
+        <path class="edge" d="M170 191 H315" marker-end="url(#ah)"/>
+        <path class="edge dash" d="M95 222 V268"/>
+        <path class="edge dash" d="M170 299 H215 V200"/>
+
+        <!-- webhooks -->
+        <rect class="box" x="318" y="160" width="128" height="62"/>
+        <text class="t" x="332" y="187">Webhooks</text>
+        <text class="s" x="332" y="207">secret header</text>
+
+        <!-- dedupe -->
+        <path class="box" d="M520 151 L572 191 L520 231 L468 191 Z"/>
+        <text class="t" x="520" y="187" text-anchor="middle">Seen</text>
+        <text class="t" x="520" y="204" text-anchor="middle">id?</text>
+        <path class="edge" d="M446 191 H466" marker-end="url(#ah)"/>
+
+        <!-- duplicate path: the one highlighted element -->
+        <path class="edge" d="M520 151 V118" marker-end="url(#ah)"/>
+        <text class="s" x="528" y="140">yes</text>
+        <rect class="hi" x="448" y="62" width="196" height="54"/>
+        <text class="hi-t" x="462" y="86">Duplicate: USD 0</text>
+        <text class="hi-s" x="462" y="105">retries never call the model</text>
+
+        <!-- triage -->
+        <path class="edge" d="M520 231 V268" marker-end="url(#ah)"/>
+        <text class="s" x="528" y="254">new</text>
+        <rect class="box" x="412" y="270" width="216" height="78"/>
+        <text class="t" x="428" y="296">Claude Haiku 5.5</text>
+        <text class="s" x="428" y="316">category · priority · summary</text>
+        <text class="s" x="428" y="334">fields · schema-checked JSON</text>
+
+        <!-- crm -->
+        <path class="edge" d="M628 309 H648 V230" marker-end="url(#ah)"/>
+        <ellipse class="box" cx="672" cy="160" rx="52" ry="12"/>
+        <path class="box" d="M620 160 V214 A52 12 0 0 0 724 214 V160"/>
+        <text class="t" x="672" y="194" text-anchor="middle">CRM</text>
+        <text class="s" x="672" y="212" text-anchor="middle">SQLite</text>
+
+        <!-- outputs -->
+        <path class="edge" d="M724 180 H780 V101 H806" marker-end="url(#ah)"/>
+        <path class="edge" d="M724 190 H806" marker-end="url(#ah)"/>
+        <path class="edge" d="M724 200 H780 V299 H806" marker-end="url(#ah)"/>
+        <rect class="box" x="808" y="70" width="152" height="62"/>
+        <text class="t" x="822" y="97">Google Sheets</text>
+        <text class="s" x="822" y="117">one row per message</text>
+        <rect class="box" x="808" y="160" width="152" height="62"/>
+        <text class="t" x="822" y="187">Console log</text>
+        <text class="s" x="822" y="207">tokens and USD per call</text>
+        <rect class="box" x="808" y="268" width="152" height="62"/>
+        <text class="t" x="822" y="295">Telegram</text>
+        <text class="s" x="822" y="315">high and urgent only</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Inbound triage for a fictional furniture studio: every email and form is classified, prioritized, summarized and filed, and the team is alerted only when it matters. Sample data is synthetic.</figcaption>
+    </figure>
+
+    <div>
+      <div class="figs">
+        <div class="fig"><b>18 / 18</b><span>labeled sample messages triaged correctly</span></div>
+        <div class="fig"><b>$0.0004</b><span>LLM cost per message, measured</span></div>
+        <div class="fig"><b>1.75 s</b><span>average time per message</span></div>
+        <div class="fig"><b>91</b><span>tests, run offline with no API key</span></div>
+      </div>
+      <p class="note">Measured on 2026-12-20 with Claude Haiku 5.5 against 18 messages I wrote and labeled for this project, and tuned the prompt on. That shows the pipeline works on the cases it was designed for; on a client project the first step is to label 100 to 200 of their real messages and measure again.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band concrete" id="projects">
+  <div class="wrap">
+    <div class="head">
+      <h2>Three demo projects, one shared foundation</h2>
+      <p>All three use the same small library for the model client, token and cost tracking, and a fake model for tests.</p>
+    </div>
+    <div class="projects">
+      <article class="proj">
+        <span class="status done">Done</span>
+        <h3>Workflow automation: inbound triage</h3>
+        <p>Reads emails and web forms, then classifies, prioritizes, summarizes and extracts contact, order, budget and deadline. Files each one in a CRM or Google Sheets and alerts the team on Telegram.</p>
+        <ul>
+          <li>Webhooks that are safe to retry: one ticket per message, no second LLM call</li>
+          <li>Structured JSON output, validated, with one automatic repair attempt</li>
+          <li>Hard spending limit on the API; cost logged on every call</li>
+          <li>n8n workflow included, with an escalation branch</li>
+        </ul>
+        <a class="btn" href="https://github.com/">Read the code</a>
+        <div class="stack"><span>Python</span><span>FastAPI</span><span>Claude API</span><span>SQLite</span><span>n8n</span><span>Docker</span></div>
+      </article>
+      <article class="proj">
+        <span class="status">Next</span>
+        <h3>Document Q&amp;A assistant</h3>
+        <p>Answers customer questions from a company's own documents, such as return policy, product FAQ and user guides, and cites the passages it used.</p>
+        <div class="stack"><span>Local embeddings</span><span>Chroma</span><span>FastAPI</span><span>Web UI</span></div>
+      </article>
+      <article class="proj">
+        <span class="status">Planned</span>
+        <h3>Tool-using agent with limits</h3>
+        <p>Looks up orders, checks calendar availability and writes reports through tools, with a cap on tool calls and cost per session and a step-by-step trace.</p>
+        <div class="stack"><span>Claude tool use</span><span>SQLite</span><span>JSONL traces</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2>How I build these systems</h2>
+    </div>
+    <div class="rules">
+      <div class="rule"><h3>Measured before it ships</h3><p>Every model task gets a labeled test set and an <code>eval</code> command. Prompt changes are compared by score and cost, not by feel.</p></div>
+      <div class="rule"><h3>Cost you can see</h3><p>Each call logs input and output tokens and its USD cost. Budgets stop a runaway loop before it reaches your invoice.</p></div>
+      <div class="rule"><h3>Safe to retry</h3><p>Webhooks are idempotent. A retry from Zapier, n8n or a mail provider returns the first result instead of creating a duplicate.</p></div>
+      <div class="rule"><h3>One system of record</h3><p>The database is written first. Sheets, chat alerts and other integrations can fail without losing a message.</p></div>
+      <div class="rule"><h3>Tests without an API key</h3><p>A fake model stands in for the real one, so the test suite runs in seconds, offline, on any machine or CI.</p></div>
+      <div class="rule"><h3>Not locked to one vendor</h3><p>The model sits behind a small interface. Claude is the default; another provider is one class away.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band concrete" id="cost">
+  <div class="wrap costs">
+    <div class="head" style="margin:0">
+      <h2>About $4 a month for 10,000 messages</h2>
+      <p>Estimated LLM cost for the triage project at Claude Haiku 5.5 list prices (USD 0.10 per million input tokens, USD 0.50 per million output), checked on 2026-12-20. Each message uses about 2,600 input tokens. Retries are free. Hosting is extra and fits on the smallest container plan.</p>
+    </div>
+    <div class="bars" role="list">
+      <div class="bar" role="listitem"><div><span>1,000 messages a month</span><b>about $0.40</b></div><i style="width:2%"></i></div>
+      <div class="bar" role="listitem"><div><span>10,000 messages a month</span><b>about $4</b></div><i style="width:20%"></i></div>
+      <div class="bar" role="listitem"><div><span>50,000 messages a month</span><b>about $20</b></div><i style="width:100%"></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="work">
+  <div class="wrap">
+    <div class="head">
+      <h2>Working together</h2>
+      <p>Small, fixed-scope projects that end in something running, with code you own.</p>
+    </div>
+    <ol class="steps">
+      <li><b>Map the process</b><span class="mute">Where messages or data come in, who acts on them, and what a good outcome is.</span></li>
+      <li><b>Label real examples</b><span class="mute">A set of your own cases becomes the test that proves the model works for you.</span></li>
+      <li><b>Build and measure</b><span class="mute">A working pipeline with accuracy and cost per item reported, not estimated.</span></li>
+      <li><b>Hand over</b><span class="mute">Docker setup, README, tests and a cost estimate, in your repository.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <h2>Have a process that eats hours every week?</h2>
+    <p class="mute" style="margin-top:14px">Tell me where the work comes in and where it should end up. I will reply with what can be automated, how I would measure it, and a rough monthly cost.</p>
+    <div class="links">
+      <a class="btn" href="https://www.upwork.com/">Upwork</a>
+      <a class="btn" href="https://contra.com/">Contra</a>
+      <a class="btn" href="https://github.com/">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">All company names, people and messages in these demos are fictional.</div>
+</footer>
+
+</body>
+</html>
