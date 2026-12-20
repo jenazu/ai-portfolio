@@ -46,7 +46,7 @@ class WebhookResponse(BaseModel):
             r = result.record.outcome.result
             out.category, out.priority = r.category, r.priority
             out.needs_reply, out.summary = r.needs_reply, r.summary
-            out.cost_usd = result.record.outcome.cost_usd
+            out.cost_usd = round(result.record.outcome.cost_usd, 7)
         return out
 
 

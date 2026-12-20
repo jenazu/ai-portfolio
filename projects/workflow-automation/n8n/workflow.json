@@ -1,0 +1,320 @@
+{
+  "id": "wfTriageInbound01",
+  "name": "Inbound triage (email + web form)",
+  "active": true,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Inbound triage\nTwo webhooks (website form, inbound email) map the caller's fields onto the triage API, which classifies, stores in the CRM and notifies. Urgent and high priority messages take the escalation branch; the caller gets the triage result back.\n\nSet WEBHOOK_SECRET in .env to protect the API.",
+        "height": 220,
+        "width": 420
+      },
+      "id": "note-1",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "contact-form",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6f1d2c8e-0f43-4b52-9a51-3c1f0d2b7a01",
+      "name": "Website form",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "6f1d2c8e-0f43-4b52-9a51-3c1f0d2b7a01"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "inbound-email",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6f1d2c8e-0f43-4b52-9a51-3c1f0d2b7a02",
+      "name": "Inbound email",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "webhookId": "6f1d2c8e-0f43-4b52-9a51-3c1f0d2b7a02"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/webhooks/form",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  submission_id: $json.body.submission_id,\n  submitted_at: $json.body.submitted_at,\n  name: $json.body.name,\n  email: $json.body.email,\n  subject: $json.body.subject,\n  message: $json.body.message,\n  fields: $json.body.fields || {}\n}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "http-form",
+      "name": "Triage form",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/webhooks/email",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Webhook-Secret",
+              "value": "={{ $env.WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  message_id: $json.body.message_id || $json.body['Message-Id'],\n  received_at: $json.body.received_at,\n  from_name: $json.body.from_name,\n  from_email: $json.body.from_email || $json.body.sender,\n  subject: $json.body.subject,\n  text: $json.body.text || $json.body['body-plain']\n}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "http-email",
+      "name": "Triage email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c-urgent",
+              "leftValue": "={{ $json.priority }}",
+              "rightValue": "urgent",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c-high",
+              "leftValue": "={{ $json.priority }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "if-priority",
+      "name": "Urgent or high?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        520,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-escalate-a",
+              "name": "route",
+              "value": "escalate",
+              "type": "string"
+            },
+            {
+              "id": "set-escalate-b",
+              "name": "next_step",
+              "value": "Assign an owner now; Telegram is sent by the API when enabled.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "set-escalate",
+      "name": "Escalate",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "set-routine-a",
+              "name": "route",
+              "value": "routine",
+              "type": "string"
+            },
+            {
+              "id": "set-routine-b",
+              "name": "next_step",
+              "value": "Handled from the CRM queue.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "set-routine",
+      "name": "Routine",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      },
+      "id": "respond",
+      "name": "Reply to caller",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        110
+      ]
+    }
+  ],
+  "connections": {
+    "Website form": {
+      "main": [
+        [
+          {
+            "node": "Triage form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inbound email": {
+      "main": [
+        [
+          {
+            "node": "Triage email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage form": {
+      "main": [
+        [
+          {
+            "node": "Urgent or high?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage email": {
+      "main": [
+        [
+          {
+            "node": "Urgent or high?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent or high?": {
+      "main": [
+        [
+          {
+            "node": "Escalate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Routine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalate": {
+      "main": [
+        [
+          {
+            "node": "Reply to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Routine": {
+      "main": [
+        [
+          {
+            "node": "Reply to caller",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -67,7 +67,7 @@ prospective client to read.
 
 ## Progress
 
-Last updated 2026-12-20. Steps 1-7 done; 91 offline tests pass; `ruff` clean.
+Last updated 2026-12-20. Steps 1-8 done; 91 offline tests pass; `ruff` clean.
 
 - [x] Step 1: repo bootstrap (uv 0.14 installed via winget; `uv sync` works). Commit `17bc6ee`.
 - [x] Step 2: `packages/llm-core`: `LLMClient`, httpx `AnthropicClient` (API version
@@ -106,8 +106,14 @@ Last updated 2026-12-20. Steps 1-7 done; 91 offline tests pass; `ruff` clean.
   127.0.0.1). `serve` reads `DRY_RUN=1` from the environment. Checked 2026-12-20: dry-run
   demo in the container, live `docker compose up` (healthy, one real form triaged,
   ticket kept across a restart).
-- [ ] Step 8: n8n workflow (compose profile `n8n`). Next.
-- [ ] Step 9: README.
+- [x] Step 8: `n8n/workflow.json` (n8n 3.6.8, pinned): webhooks `/webhook/contact-form` and
+  `/webhook/inbound-email` (generic or Mailgun-style fields) -> HTTP Request to the API with
+  `X-Webhook-Secret` from `$env.WEBHOOK_SECRET` -> IF urgent/high -> Set route
+  escalate/routine -> Respond to Webhook. Compose service `n8n` (profile `n8n`, port 5678,
+  volume `n8n-data`) runs `import:workflow` then `publish:workflow --id=wfTriageInbound01`
+  on every start. Checked 2026-12-20: dry-run (form, email, retry -> duplicate, Mailgun
+  form-encoded) and live with a secret (escalate branch; API without secret -> 401).
+- [ ] Step 9: README with Mermaid diagram, quickstart, examples, cost estimate, screenshots. Next.
 
 Open items:
 - The user's Anthropic key is set in `projects/workflow-automation/.env` and works.
@@ -128,6 +134,10 @@ Notes:
   URLs contain the bot token.
 - The workflow-automation key is read from `projects/workflow-automation/.env`, falling back
   to the repo root `.env`.
+- n8n 3.x: `import:workflow --activeState=fromJson` only works in queue mode; use
+  `publish:workflow --id=...` after import instead. Node versions used: webhook 2,
+  httpRequest 4.2, if 2, set 3.4, respondToWebhook 1.1 (newer ones exist). The editor asks
+  for a local owner account on first visit; webhooks work without it.
 - Docker: the image keeps the source layout (`/app/projects/workflow-automation`) because
   `config.PROJECT_DIR` and `samples.SAMPLES_PATH` are computed from `__file__`; workspace
   members are installed editable. Do not switch to `--no-editable` without changing that.
