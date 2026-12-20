@@ -67,7 +67,7 @@ prospective client to read.
 
 ## Progress
 
-Last updated 2026-12-20. Steps 1-8 done; 91 offline tests pass; `ruff` clean.
+Last updated 2026-12-20. workflow-automation done (steps 1-9); 91 offline tests pass; `ruff` clean.
 
 - [x] Step 1: repo bootstrap (uv 0.14 installed via winget; `uv sync` works). Commit `17bc6ee`.
 - [x] Step 2: `packages/llm-core`: `LLMClient`, httpx `AnthropicClient` (API version
@@ -113,7 +113,11 @@ Last updated 2026-12-20. Steps 1-8 done; 91 offline tests pass; `ruff` clean.
   volume `n8n-data`) runs `import:workflow` then `publish:workflow --id=wfTriageInbound01`
   on every start. Checked 2026-12-20: dry-run (form, email, retry -> duplicate, Mailgun
   form-encoded) and live with a secret (escalate branch; API without secret -> 401).
-- [ ] Step 9: README with Mermaid diagram, quickstart, examples, cost estimate, screenshots. Next.
+- [x] Step 9: `projects/workflow-automation/README.md` (problem, Mermaid architecture,
+  Docker and uv quickstart, live example request/response and demo output, eval table with
+  the self-written-samples caveat, monthly cost table at ~USD 0.0004/message, layout);
+  screenshot `docs/api-docs.png` taken with headless Edge; root README status Done.
+  Missing: an n8n editor screenshot (needs a local n8n owner account; ask the user).
 
 Open items:
 - The user's Anthropic key is set in `projects/workflow-automation/.env` and works.

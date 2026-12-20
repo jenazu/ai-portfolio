@@ -6,7 +6,7 @@ token usage and API cost for every LLM call.
 
 | Project | Business problem | Status |
 |---|---|---|
-| [workflow-automation](projects/workflow-automation) | Triage incoming emails and forms: classify, summarize and extract key fields, write them to a CRM or Google Sheets, and notify the team on Telegram. | In progress |
+| [workflow-automation](projects/workflow-automation) | Triage incoming emails and forms: classify, summarize and extract key fields, write them to a CRM or Google Sheets, and notify the team on Telegram. FastAPI webhooks, n8n, Docker. 18/18 on its labeled samples at about USD 0.0004 per message. | Done |
 | [rag-assistant](projects/rag-assistant) | Answer customer questions from company documents (return policy, product FAQ, user guides), citing the exact passages used. | Planned |
 | [tool-agent](projects/tool-agent) | An AI agent that looks up orders, checks calendar availability and writes summary reports, with hard limits on tool calls and cost per session. | Planned |
 
@@ -20,7 +20,7 @@ token usage and API cost for every LLM call.
 
 ## Tech stack
 
-Python 3.12 · uv · FastAPI · Pydantic · pytest · Docker Compose
+Python 3.12 · uv · FastAPI · Pydantic · pytest · Docker Compose · n8n · Claude (Anthropic API)
 
 ## Repository layout
 
