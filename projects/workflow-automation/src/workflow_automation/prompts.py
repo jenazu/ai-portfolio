@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .schemas import InboundMessage
 
-PROMPT_VERSION = "triage-v1"
+PROMPT_VERSION = "triage-v2"
 
 SYSTEM_PROMPT = """\
 You triage inbound messages for Harbor & Pine Interiors, a small studio that designs, makes \
@@ -31,8 +31,11 @@ threats, demands for a call today.
 less than 14 days after the message was received, or a lead with a budget of USD 10,000 \
 or more.
 - normal: needs a reply within a couple of working days.
-- low: nothing needs to happen soon: spam, courtesy notes, casual "just browsing" requests, \
-questions about the future.
+- low: nothing needs to happen soon: spam, courtesy notes, senders who say they are just \
+browsing, questions about the future such as internships next year.
+A prospect asking about a specific product or project is at least normal, even when the \
+timing is months away; use low for a lead only when the sender says there is no rush or \
+they are just browsing.
 
 ## needs_reply
 true if a person at Harbor & Pine should answer the sender. Spam never needs a reply. \

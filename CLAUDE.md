@@ -79,7 +79,11 @@ prospective client to read.
 - [x] Step 4: `triage.py` (structured outputs via `output_config.format`, one repair retry,
   spam business rule), `prompts.py` (`triage-v1`), `evaluate.py` + CLI
   `uv run python -m workflow_automation eval [--dry-run] [--effort] [--limit]`. llm-core
-  gained `output_schema`, `effort` and `strict_json_schema`. Live eval not run yet (no key).
+  gained `output_schema`, `effort` and `strict_json_schema`. Live eval 2026-12-20, Haiku 5.5 at effort low, 18 samples:
+  triage-v1 missed one priority (wf-002, low vs normal); triage-v2 scores 100% on category,
+  priority, needs_reply and fields, USD 0.0069 total (~0.00038/message), 1.75 s average.
+  Possible later saving: prompt caching (about 2,600 input tokens per call, mostly the
+  system prompt and schema).
 - [ ] Step 5: sinks (SQLite CRM, Google Sheets) and notifiers (console, Telegram) (next)
 
 Notes:
