@@ -67,5 +67,16 @@ prospective client to read.
 
 ## Progress
 
-- [x] Step 1: repo bootstrap (uv 0.14 installed via winget; `uv sync` works)
-- [ ] Step 2: `packages/llm-core`
+- [x] Step 1: repo bootstrap (uv 0.14 installed via winget; `uv sync` works). Commit `17bc6ee`.
+- [x] Step 2: `packages/llm-core`: `LLMClient`, httpx `AnthropicClient` (API version
+  `2026-10-21`, Bearer auth, retries), `FakeLLM`, `pricing.toml` (verified 2026-12-20),
+  `CostTracker` with budget, cost log line per call; 18 offline tests. A live check
+  (`uv run python -m llm_core.smoke`) still needs the user's key in `.env`.
+- [ ] Step 3: Pydantic schemas and synthetic emails/forms (next)
+
+Notes:
+- Run all `uv` commands from the repo root `ai-portfolio/`, not its parent folder.
+- Add each new workspace member to the root `dev` group and `[tool.uv.sources]`, so a plain
+  `uv run` installs it.
+- Create a package's source files before `uv add --package`, or reinstall it afterwards
+  (`uv sync --reinstall-package <name>`): uv caches a build of an empty package.

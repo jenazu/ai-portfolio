@@ -1,0 +1,36 @@
+# USD per million tokens (MTok), Claude API standard (global) pricing.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing
+# Verified against the docs on 2026-12-20. Re-check before quoting costs to a client.
+
+verified = "2026-12-20"
+
+[models."claude-haiku-5-5"]
+input = 0.10
+output = 0.50
+cache_write_5m = 0.125
+cache_write_1h = 0.20
+cache_read = 0.01
+# A request whose prompt (all input tokens, cached ones included) exceeds this
+# many tokens is billed entirely at the long_context prices.
+long_context_threshold = 100_000
+
+[models."claude-haiku-5-5".long_context]
+input = 0.50
+output = 2.50
+cache_write_5m = 0.625
+cache_write_1h = 1.00
+cache_read = 0.05
+
+[models."claude-sonnet-5-5"]
+input = 2.00
+output = 10.00
+cache_write_5m = 2.50
+cache_write_1h = 4.00
+cache_read = 0.10
+
+[models."claude-opus-5-5"]
+input = 4.00
+output = 20.00
+cache_write_5m = 5.00
+cache_write_1h = 8.00
+cache_read = 0.20

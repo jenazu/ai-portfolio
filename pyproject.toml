@@ -9,10 +9,15 @@ members = ["packages/*", "projects/*"]
 link-mode = "copy"
 
 [dependency-groups]
+# Workspace members are listed here so a plain `uv sync` / `uv run` installs them.
 dev = [
+    "llm-core",
     "pytest>=8",
     "ruff>=0.8",
 ]
+
+[tool.uv.sources]
+llm-core = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -20,6 +25,9 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["llm_core"]
 
 [tool.pytest.ini_options]
 addopts = "-q"
