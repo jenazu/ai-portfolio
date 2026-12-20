@@ -67,31 +67,43 @@ prospective client to read.
 
 ## Progress
 
+Last updated 2026-12-20. Steps 1-5 done; 81 offline tests pass; `ruff` clean.
+
 - [x] Step 1: repo bootstrap (uv 0.14 installed via winget; `uv sync` works). Commit `17bc6ee`.
 - [x] Step 2: `packages/llm-core`: `LLMClient`, httpx `AnthropicClient` (API version
   `2026-10-21`, Bearer auth, retries), `FakeLLM`, `pricing.toml` (verified 2026-12-20),
-  `CostTracker` with budget, cost log line per call; 18 offline tests. A live check
-  (`uv run python -m llm_core.smoke`) still needs the user's key in `.env`.
+  `CostTracker` with budget, cost log line per call. Commit `d6c5be6`.
 - [x] Step 3: `workflow_automation/schemas.py` (InboundMessage, TriageResult, ExtractedFields,
   ExpectedTriage; 8 categories, 4 priorities with written rules) and 18 labeled synthetic
   messages in `data/samples.json` for the fictional Harbor & Pine Interiors (12 email, 6 web
-  form, one in Spanish). Free-text labels such as `product` need fuzzy matching in eval.
+  form, one in Spanish). Commit `ba83e6d`.
 - [x] Step 4: `triage.py` (structured outputs via `output_config.format`, one repair retry,
-  spam business rule), `prompts.py` (`triage-v1`), `evaluate.py` + CLI
+  spam business rule), `prompts.py`, `evaluate.py` and CLI
   `uv run python -m workflow_automation eval [--dry-run] [--effort] [--limit]`. llm-core
-  gained `output_schema`, `effort` and `strict_json_schema`. Live eval 2026-12-20, Haiku 5.5 at effort low, 18 samples:
-  triage-v1 missed one priority (wf-002, low vs normal); triage-v2 scores 100% on category,
-  priority, needs_reply and fields, USD 0.0069 total (~0.00038/message), 1.75 s average.
-  Possible later saving: prompt caching (about 2,600 input tokens per call, mostly the
-  system prompt and schema).
+  gained `output_schema`, `effort` and `strict_json_schema`. Commits `969c881`, `9102ad5`.
+  Live eval 2026-12-20 (Haiku 5.5, effort low, 18 samples): `triage-v1` missed one
+  priority (wf-002, low vs normal); `triage-v2` scores 100% on category, priority,
+  needs_reply and fields; USD 0.0069 total (~0.00038 per message); 1.75 s average.
+  The 18 samples are self-written, so say so wherever these numbers are quoted.
 - [x] Step 5: `crm.py` (SQLite contacts + tickets, unique message id = idempotency),
   `sheets.py` (google-auth only signs the JWT, optional extra `sheets`; httpx for token and
   Sheets API; valueInputOption=RAW against formula injection), `notifiers.py` (console,
   Telegram plain text), `pipeline.py` (CRM is the record; other outputs best-effort),
-  `settings.py`, CLI `process [--dry-run] [--id] [--limit]`. Live run 2026-12-20: 18
-  messages into SQLite. Sheets and Telegram are tested with mocks only; the user has not
-  configured them yet.
-- [ ] Step 6: FastAPI webhooks, idempotency, `demo` command (next)
+  `settings.py`, CLI `process [--dry-run] [--id] [--limit]`. Commit `f3600ba`. Live run
+  2026-12-20: 18 messages into `data/crm.db`; a rerun skipped all 18 as duplicates.
+- [ ] Step 6: FastAPI webhooks, idempotency, `demo` command. Next; waiting for the user to
+  approve installing `fastapi` and `uvicorn`.
+- [ ] Steps 7-9: Docker, n8n, README.
+
+Open items:
+- The user's Anthropic key is set in `projects/workflow-automation/.env` and works.
+- Google Sheets and Telegram are tested with mocks only; the user has not configured them.
+  Offer step-by-step setup (BotFather token and chat id; service-account JSON in `secrets/`
+  and the sheet shared with its client_email) when they want a live test.
+- Possible cost saving: prompt caching (about 2,600 input tokens per call, mostly the
+  system prompt and schema; Haiku 5.5 caches prompts of 512+ tokens).
+- After workflow-automation is done: build the portfolio page (static `site/index.html`,
+  GitHub Pages) using the real eval numbers. Then projects 2 and 3.
 
 Notes:
 - Claude 5.5 models reject `temperature`/`top_p`/`top_k`; steer them with `effort`. Thinking
