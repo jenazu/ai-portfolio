@@ -19,6 +19,11 @@ class AppSettings(BaseSettings):
     )
 
     crm_db_path: Path = PROJECT_DIR / "data" / "crm.db"
+
+    # Web API: callers must send this in the X-Webhook-Secret header when it is set.
+    webhook_secret: SecretStr | None = None
+    # The API refuses new LLM calls once the server has spent this much (USD) since start.
+    api_budget_usd: float = 1.00
     console_min_priority: Priority = Priority.LOW
 
     # Google Sheets: set both to enable. Share the sheet with the service account's email.

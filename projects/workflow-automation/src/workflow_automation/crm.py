@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -52,20 +53,23 @@ class SqliteCRM:
         self.path = Path(path)
         if str(path) != ":memory:":
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(str(path))
+        # FastAPI runs sync endpoints in a thread pool: share one connection behind a lock.
+        self._lock = threading.RLock()
+        self._conn = sqlite3.connect(str(path), check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.execute("PRAGMA foreign_keys = ON")
         self._conn.executescript(SCHEMA)
 
     @contextmanager
     def _tx(self) -> Iterator[sqlite3.Connection]:
-        with self._conn:  # commits, or rolls back on error
+        with self._lock, self._conn:  # commits, or rolls back on error
             yield self._conn
 
     def has_message(self, message_id: str) -> bool:
-        row = self._conn.execute(
-            "SELECT 1 FROM tickets WHERE message_id = ?", (message_id,)
-        ).fetchone()
+        with self._lock:
+            row = self._conn.execute(
+                "SELECT 1 FROM tickets WHERE message_id = ?", (message_id,)
+            ).fetchone()
         return row is not None
 
     def write(self, record: TriageRecord) -> bool:
@@ -121,13 +125,14 @@ class SqliteCRM:
         return cursor.rowcount == 1
 
     def tickets(self) -> list[dict[str, Any]]:
-        rows = self._conn.execute(
-            """
-            SELECT t.*, c.name AS contact_name, c.company AS contact_company
-            FROM tickets t JOIN contacts c ON c.email = t.contact_email
-            ORDER BY t.received_at
-            """
-        ).fetchall()
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT t.*, c.name AS contact_name, c.company AS contact_company
+                FROM tickets t JOIN contacts c ON c.email = t.contact_email
+                ORDER BY t.received_at
+                """
+            ).fetchall()
         out = []
         for row in rows:
             item = dict(row)
@@ -137,7 +142,10 @@ class SqliteCRM:
         return out
 
     def contacts(self) -> list[dict[str, Any]]:
-        return [dict(r) for r in self._conn.execute("SELECT * FROM contacts ORDER BY email")]
+        with self._lock:
+            rows = self._conn.execute("SELECT * FROM contacts ORDER BY email").fetchall()
+        return [dict(r) for r in rows]
 
     def close(self) -> None:
-        self._conn.close()
+        with self._lock:
+            self._conn.close()

@@ -4,9 +4,11 @@ version = "0.1.0"
 description = "Triage inbound emails and web forms with an LLM, then route them to a CRM and notify the team."
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.168.3",
     "llm-core",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "uvicorn>=0.58.0",
 ]
 
 [project.optional-dependencies]

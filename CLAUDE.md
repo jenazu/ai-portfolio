@@ -67,7 +67,7 @@ prospective client to read.
 
 ## Progress
 
-Last updated 2026-12-20. Steps 1-5 done; 81 offline tests pass; `ruff` clean.
+Last updated 2026-12-20. Steps 1-6 done; 91 offline tests pass; `ruff` clean.
 
 - [x] Step 1: repo bootstrap (uv 0.14 installed via winget; `uv sync` works). Commit `17bc6ee`.
 - [x] Step 2: `packages/llm-core`: `LLMClient`, httpx `AnthropicClient` (API version
@@ -91,9 +91,15 @@ Last updated 2026-12-20. Steps 1-5 done; 81 offline tests pass; `ruff` clean.
   Telegram plain text), `pipeline.py` (CRM is the record; other outputs best-effort),
   `settings.py`, CLI `process [--dry-run] [--id] [--limit]`. Commit `f3600ba`. Live run
   2026-12-20: 18 messages into `data/crm.db`; a rerun skipped all 18 as duplicates.
-- [ ] Step 6: FastAPI webhooks, idempotency, `demo` command. Next; waiting for the user to
-  approve installing `fastapi` and `uvicorn`.
-- [ ] Steps 7-9: Docker, n8n, README.
+- [x] Step 6: `webhooks.py` (generic `EmailWebhook`/`FormWebhook` payloads; id = payload id,
+  else `Idempotency-Key` header, else content hash), `api.py` (`POST /webhooks/email`,
+  `POST /webhooks/form`, `GET /tickets`, `GET /health`; optional `X-Webhook-Secret`;
+  502 on LLM failure, 503 when `API_BUDGET_USD` is spent), SQLite CRM made thread-safe,
+  CLI `serve [--dry-run] [--port]` and `demo [--dry-run] [--limit]` (starts uvicorn on a free
+  port, posts samples, re-posts one to show the duplicate; uses a fresh `crm-demo*.db`).
+  Live demo 2026-12-20: 6 messages, USD 0.0023, the repeat cost nothing.
+- [ ] Step 7: Docker. Next; the user installs Docker Desktop first.
+- [ ] Steps 8-9: n8n, README.
 
 Open items:
 - The user's Anthropic key is set in `projects/workflow-automation/.env` and works.
@@ -108,6 +114,8 @@ Open items:
 Notes:
 - Claude 5.5 models reject `temperature`/`top_p`/`top_k`; steer them with `effort`. Thinking
   counts toward `max_tokens`, so leave headroom. Triage uses Haiku 5.5 at `effort="low"`.
+- Starlette warns that `TestClient` over `httpx` is deprecated (wants `httpx2`); harmless for
+  now, not worth a new dependency yet.
 - CLI logging sets the `httpx` logger to WARNING: it logs full URLs at INFO, and Telegram
   URLs contain the bot token.
 - The workflow-automation key is read from `projects/workflow-automation/.env`, falling back
