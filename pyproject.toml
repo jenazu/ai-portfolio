@@ -1,0 +1,25 @@
+# Virtual workspace root: holds shared tooling config only.
+# Each package/project under packages/ and projects/ has its own pyproject.toml.
+
+[tool.uv.workspace]
+members = ["packages/*", "projects/*"]
+
+[tool.uv]
+# The repo and the uv cache sit on different drives on the dev machine; copy instead of hardlink.
+link-mode = "copy"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+addopts = "-q"

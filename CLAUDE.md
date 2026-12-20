@@ -1,0 +1,71 @@
+# CLAUDE.md
+
+Guidance for Claude Code sessions working in this repository.
+
+## Goal
+
+A portfolio monorepo of three demo projects for international freelance work
+(Upwork, Contra) in LLM integration, workflow automation and backend. Every project
+must run for real, use only synthetic sample data, and be clean enough for a
+prospective client to read.
+
+| Order | Project | What it shows |
+|---|---|---|
+| 1st | `projects/workflow-automation` | Email/form → LLM classify + summarize + extract → CRM (SQLite mock) or Google Sheets → Telegram notification |
+| 2nd | `projects/rag-assistant` | Q&A chatbot over a small company's docs, with source citations and a simple web UI |
+| 3rd | `projects/tool-agent` | Agent calling 2–3 tools, with tool-call and per-session cost limits and step-by-step trace logs |
+
+## Stack (agreed)
+
+- Python 3.12, `uv` workspace (root `pyproject.toml`, members in `packages/*` and `projects/*`).
+- FastAPI, Pydantic v2, pydantic-settings, `pytest`, `ruff`.
+- LLM: provider-agnostic `LLMClient` interface in `packages/llm-core`. Default provider is
+  Anthropic: Haiku for classification/extraction, Sonnet for the agent. Prices live in a
+  config file; verify them against the Anthropic docs, never from memory.
+- Every LLM call logs input/output tokens and USD cost (via `llm-core`).
+- workflow-automation: core in plain Python; an exported n8n workflow (`n8n/workflow.json`)
+  calls the API, run through an optional docker compose profile. Outputs default to mock
+  (SQLite + console); real Google Sheets (service account) and Telegram are enabled via `.env`.
+- rag-assistant: `fastembed` for local embeddings (no torch), Chroma for local vectors,
+  static HTML/JS served by FastAPI.
+- tool-agent: hand-written tool-use loop on the Anthropic SDK (no LangChain), SQLite sample
+  data, JSONL trace log.
+- Demo: one command, `docker compose up`, per project, plus a `uv run` alternative.
+  Windows has no `make`, so do not rely on it. Docker is not installed yet; it is set up at
+  workflow-automation step 7.
+- Run locally first; public deployment comes later.
+
+## Conventions
+
+- Code, comments, READMEs and commit messages are in English. Talk with the user in Vietnamese.
+- Secrets live only in each project's `.env` (gitignored). Every project ships `.env.example`.
+  Google service-account JSON goes in `secrets/` (gitignored) or outside the repo.
+- Every project README covers: business problem, architecture (Mermaid), 5-minute
+  quickstart, example input/output, and an estimated monthly API cost.
+- Tests cover the core logic and run without network or API keys (use `FakeLLM`).
+- Keep dependencies minimal; prefer `httpx` over vendor SDKs where it is simple.
+
+## Working rules (required by the user)
+
+- Work one step at a time. After each step: summarize what was done and how the user can
+  check it, then ask before starting the next step.
+- Ask before installing any new library or tool, creating files outside the agreed plan, or
+  running commands that change the system.
+- Never commit API keys or credentials.
+
+## Plan: workflow-automation
+
+1. Repo bootstrap: git, `.gitignore`, this file, root README, uv workspace skeleton.
+2. `packages/llm-core`: client interface, Anthropic client, `FakeLLM`, pricing, token/cost logging.
+3. Pydantic schemas and 15–20 synthetic emails/forms.
+4. Classification/summary/extraction pipeline, prompts, tests, `eval` command.
+5. Sinks (SQLite CRM, Google Sheets) and notifiers (console, Telegram).
+6. FastAPI webhooks, idempotency, `demo` command.
+7. Install Docker Desktop (the user installs it), Dockerfile, docker compose.
+8. n8n workflow (compose profile `n8n`).
+9. README with Mermaid diagram, quickstart, examples, cost estimate, screenshots.
+
+## Progress
+
+- [x] Step 1: repo bootstrap (uv 0.14 installed via winget; `uv sync` works)
+- [ ] Step 2: `packages/llm-core`
