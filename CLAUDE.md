@@ -5,14 +5,15 @@ Guidance for Claude Code sessions working in this repository.
 ## Goal
 
 A portfolio monorepo of three demo projects for international freelance work
-(Upwork, Contra) in LLM integration, workflow automation and backend. Every project
+(Upwork, Contra). Since 2026-12-21 the positioning is Shopify / e-commerce + AI automation:
+projects 2 and 3 use a Shopify store, project 1 stays the general automation proof. Every project
 must run for real, use only synthetic sample data, and be clean enough for a
 prospective client to read.
 
 | Order | Project | What it shows |
 |---|---|---|
 | 1st | `projects/workflow-automation` | Email/form → LLM classify + summarize + extract → CRM (SQLite mock) or Google Sheets → Telegram notification |
-| 2nd | `projects/rag-assistant` | Q&A chatbot over a small company's docs, with source citations and a simple web UI |
+| 2nd | `projects/product-content` | AI product content for a Shopify store: SEO titles, descriptions, tags and image alt text in brand voice, every claim checked against product data, reviewed in a React (Next.js) dashboard and written back as proposals. Replaced `rag-assistant` on 2026-12-21 |
 | 3rd | `projects/shop-agent` | Shopify store assistant: a support agent calling store tools (orders, stock, products, policies) with tool-call and cost limits and trace logs, plus AI product descriptions saved as drafts. Replaced the generic `tool-agent` on 2026-12-21 (Shopify + AI positioning) |
 
 ## Stack (agreed)
@@ -26,11 +27,13 @@ prospective client to read.
 - workflow-automation: core in plain Python; an exported n8n workflow (`n8n/workflow.json`)
   calls the API, run through an optional docker compose profile. Outputs default to mock
   (SQLite + console); real Google Sheets (service account) and Telegram are enabled via `.env`.
-- rag-assistant: `fastembed` for local embeddings (no torch), Chroma for local vectors,
-  static HTML/JS served by FastAPI.
-- shop-agent: hand-written tool-use loop (no LangChain) through `llm-core`, a `ShopClient`
-  interface with a fixture-backed fake store and a Shopify Admin GraphQL client over httpx,
-  JSONL trace log.
+- `packages/shop-core` (built in project 2, reused in 3): `ShopClient` interface, `FakeShop`
+  on synthetic fixtures, `ShopifyClient` for the Admin GraphQL API over httpx.
+- product-content: Python pipeline and FastAPI; review dashboard in Next.js + TypeScript
+  (the only Node part of the repo; ask before installing Node tooling).
+- shop-agent: hand-written tool-use loop (no LangChain) through `llm-core` on `shop-core`;
+  store policies kept in the cached system prompt (small corpus, no vector database); JSONL
+  trace log; embeddable chat widget.
 - Demo: one command, `docker compose up`, per project, plus a `uv run` alternative.
   Windows has no `make`, so do not rely on it. Docker is not installed yet; it is set up at
   workflow-automation step 7.
@@ -66,36 +69,40 @@ prospective client to read.
 8. n8n workflow (compose profile `n8n`).
 9. README with Mermaid diagram, quickstart, examples, cost estimate, screenshots.
 
-## Plan: rag-assistant (draft 2026-12-21, awaiting the user's OK)
+## Plan: product-content (draft 2026-12-21, awaiting the user's OK)
 
-Same fictional company as project 1 (Harbor & Pine Interiors), so the portfolio tells one
-story. Answers come from Haiku 5.5 as schema-checked JSON: `answer`, `answerable`, and
-`citations` (`chunk_id` + verbatim `quote`); the code checks every quote really occurs in the
-cited chunk, so a citation can never be invented. Provider-agnostic: citations are built in
-our code, not with a vendor-only citations feature.
+Why: "product descriptions", "SEO" and "AI for my store" jobs are frequent on Upwork, the
+project is smaller than an agent (first Shopify proof sooner), and the dashboard shows the
+user's React/Next.js side, which the Python-only portfolio does not. Same fictional company:
+Harbor & Pine Interiors now sells online. Rule: the AI never overwrites live store content;
+it writes proposals, a person approves them.
 
-1. Project skeleton (`projects/rag-assistant`, workspace member) and synthetic corpus:
-   10-12 Markdown documents (returns, warranty, shipping, care guides, product FAQ, assembly
-   guide, financing, privacy), 25-30 labeled questions (expected source document, key facts;
-   about 5 deliberately unanswerable). Say they are self-written wherever numbers are quoted.
-2. Ingestion: heading-aware Markdown chunking (chunk id = doc + heading path + index),
-   `Embedder` interface with a `fastembed` implementation and a fake for tests, Chroma
-   persistent store, content-hash re-ingest, CLI `ingest`. Ask before installing
-   `fastembed` and `chromadb`.
-3. Retrieval: top-k vector search with a score threshold; offline retrieval eval
-   (hit@k, MRR) that needs no API key; CLI `search`.
-4. Answering: prompt with numbered sources, structured output, quote verification with one
-   repair retry, refusal when the documents do not cover the question, cost per answer;
-   CLI `ask`.
-5. `eval` command: retrieval metrics plus answer metrics (correct source cited, key facts
-   present, correct refusals), Haiku vs Sonnet cost/accuracy table; live run.
-6. FastAPI: `POST /ask`, `GET /documents`, `GET /health`, budget (503 when spent), static
-   HTML/JS chat page with clickable citations that show the quoted passage.
-7. Dockerfile (embedding model downloaded at build time) and `compose.yaml`.
-8. README (problem, Mermaid, quickstart, examples, eval table, monthly cost), screenshot of
-   the chat page; then the site card, root README status, and profile item C text.
+1. `packages/shop-core` and synthetic store data: about 30 furniture products (attributes
+   such as material, dimensions, finish, care, plus messy supplier notes), a few with
+   deliberately thin data. `ShopClient` interface, `FakeShop`, tests.
+2. Shopify connection: `ShopifyClient` (Admin GraphQL over httpx) and a seed script that
+   loads the fixtures into a Shopify development store. Before coding, read Shopify's
+   current docs (API version, dev stores, app access tokens, metafields); never from memory.
+   The user creates the dev store and app token; the token lives only in `.env`.
+3. Generation: per product, schema-checked JSON with SEO title, meta description,
+   description HTML, tags, image alt text and a `claims` list (each claim names the
+   attribute it relies on). Brand-voice guide as a project file. CLI `generate`.
+4. Checks: every claim must match an attribute (numbers, materials, sizes), length limits,
+   banned phrases, HTML allow-list; one repair retry; products with too little data get
+   "needs input" instead of invented text.
+5. Eval: labeled expectations for the fixture products (facts that must appear, facts that
+   must not), pass rate, invented-claim rate, cost per product; Haiku vs Sonnet; prompt
+   caching and batch pricing compared (check current Anthropic docs for both).
+6. API and write-back: FastAPI (`POST /products/{id}/proposals`, list, approve, reject);
+   proposals stored in SQLite and in a product metafield; approval copies them into the
+   product. Shopify `products/create` webhook with HMAC check and idempotency -> proposal ->
+   Telegram notice.
+7. Review dashboard (Next.js + TypeScript): product list, current vs proposed side by side
+   with highlighted claims, approve/reject, cost shown per item.
+8. Docker/compose (API + dashboard), README (problem, Mermaid, quickstart, eval table,
+   monthly cost for 500 products), screenshots; site card, root README, profile item C.
 
-## Plan: shop-agent (draft 2026-12-21, awaiting the user's OK; starts after rag-assistant)
+## Plan: shop-agent (draft 2026-12-21, awaiting the user's OK; starts after product-content)
 
 Why: an Upwork scan on 2026-12-21 showed far more demand for Shopify/e-commerce + AI
 automation than for generic AI agents, so project 3 proves that niche. Same fictional
@@ -103,30 +110,27 @@ company: Harbor & Pine Interiors now has an online store. Rules for the agent: t
 read-only to it; anything that would change an order, refund or message a customer goes to
 a human; customer messages, order notes and product text are data, never instructions.
 
-1. Project skeleton (`projects/shop-agent`, workspace member) and synthetic store data:
-   about 30 products with variants and stock, 40 orders in different states, customers with
-   synthetic names and emails. A `ShopClient` interface and a `FakeShop` that reads the
-   fixtures, so tests and demos run offline.
-2. Shopify connection: Admin GraphQL client over httpx (`ShopifyClient`) and a seed script
-   that loads the fixtures into a Shopify development store. Before coding, read Shopify's
-   current docs for API version, dev-store terms and app access tokens; never from memory.
-   The user creates the dev store and the app token; the token lives only in `.env`.
+1. Project skeleton (`projects/shop-agent`, workspace member). Extend the `shop-core`
+   fixtures with 40 orders in different states and customers with synthetic names and
+   emails; seed them into the same development store.
+2. Policies: 8-10 short store policy documents (returns, shipping, warranty, care,
+   financing, privacy) kept in the cached system prompt; answers cite a document id and a
+   verbatim quote that the code checks.
 3. Agent: tool-use support in `llm-core` if it is missing; tools `find_order` (needs order
    number and matching email, so nobody reads someone else's order), `search_products`,
-   `check_stock`, `policy_answer` (calls rag-assistant's retrieval and answer code),
-   `handoff_to_human`; per-session limits on tool calls and USD; JSONL trace; CLI `chat`.
+   `check_stock`, `handoff_to_human`; per-session limits on tool calls and USD; JSONL trace;
+   CLI `chat`.
 4. Agent eval: 30-40 labeled conversations (expected tools, key facts, handoffs, wrong-email
    and prompt-injection cases), score and cost per conversation, Haiku vs Sonnet; live run.
-5. Product content: generate title, description and tags in brand voice as schema-checked
-   JSON; check every stated fact against the product's attributes; write to the store only as
-   drafts or metafields; eval on the fixture products; CLI `describe`.
-6. API and automation: FastAPI `POST /chat`, Shopify webhook receiver (HMAC verification,
-   idempotent like workflow-automation), n8n workflow: low stock -> Telegram alert, new
-   product -> description draft. Small chat widget page.
-7. Dockerfile and `compose.yaml` (n8n profile as in project 1).
+5. API: FastAPI `POST /chat` with session budget (503 when spent), conversation log,
+   handoff queue.
+6. Chat widget: small embeddable React widget (one script tag) for a storefront, tried on
+   the development store.
+7. Automation and Docker: n8n workflow (low stock -> Telegram alert, handoff -> email or
+   Telegram), Dockerfile and `compose.yaml` (n8n profile as in project 1).
 8. README (problem, Mermaid, quickstart, eval tables, monthly cost), screenshots; then the
    site card, root README, profile item D and Contra service 3 (`../freelance-profiles`).
-   Consider updating the site's hero text to the Shopify + AI positioning at that point.
+   Update the site's hero text to the Shopify + AI positioning at that point.
 
 ## Progress
 
@@ -217,11 +221,10 @@ Open items:
     100) before identity verification. The user does the purchase, the ID check and the
     GitHub link; Claude never pays or enters credentials.
   - When both profiles are public, nothing on the site needs to change (links are final).
-- Next: project 2, rag-assistant. First write a "Plan: rag-assistant" section here (steps
-  like the workflow-automation plan) and agree it with the user. Ask before installing
-  `fastembed` and `chromadb`. When project 2 is done: add its card and real numbers to
+- Next: project 2, product-content (plan above, awaiting the user's OK; rag-assistant was
+  dropped 2026-12-21 before any code). When it is done: add its card and real numbers to
   `site/index.html`, and add it as item C on Upwork and Contra. Then project 3, shop-agent
-  (item D; plan above, awaiting the user's OK).
+  (item D). The user's overall freelance plan is `../freelance-profiles/freelance-plan.md`.
 - Positioning changed 2026-12-21 to Shopify / e-commerce + AI automation (the user's
   decision after Upwork scans). New title, overview v2, skills list and job-search notes are
   in `../freelance-profiles/profile-kit.md`; the user still has to enter them on Upwork and

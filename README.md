@@ -7,7 +7,7 @@ token usage and API cost for every LLM call.
 | Project | Business problem | Status |
 |---|---|---|
 | [workflow-automation](projects/workflow-automation) | Triage incoming emails and forms: classify, summarize and extract key fields, write them to a CRM or Google Sheets, and notify the team on Telegram. FastAPI webhooks, n8n, Docker. 18/18 on its labeled samples at about USD 0.0004 per message. | Done |
-| [rag-assistant](projects/rag-assistant) | Answer customer questions from company documents (return policy, product FAQ, user guides), citing the exact passages used. | Planned |
+| product-content | Write SEO titles, descriptions, tags and image alt text for a Shopify store in its brand voice, check every claim against the product data, and let a person approve each change in a review dashboard before it reaches the store. | Planned |
 | shop-agent | An assistant for a Shopify store: answers order, stock and policy questions from the store's own data with hard limits on tool calls and cost, hands risky requests to a human, and drafts product descriptions checked against product data. | Planned |
 
 ## Shared foundation
