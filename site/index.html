@@ -79,7 +79,7 @@ svg .hi-s{fill:var(--hi-ink);font-size:12.5px}
 
 /* Projects */
 .projects{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.projects{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:900px){.projects{grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr)}}
 .proj{background:var(--bg);padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:14px}
 .status{align-self:start;font-size:13px;font-weight:700;padding:3px 10px;border:1.5px solid var(--line);border-radius:99px}
 .status.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -255,10 +255,18 @@ footer{padding-block:20px;font-size:14px;color:var(--mute)}
         <div class="stack"><span>Python</span><span>FastAPI</span><span>Claude API</span><span>SQLite</span><span>n8n</span><span>Docker</span></div>
       </article>
       <article class="proj">
-        <span class="status">Next</span>
+        <span class="status done">Done</span>
         <h3>Product content for a Shopify store</h3>
-        <p>Writes titles, descriptions, tags and alt text in the store's voice, checks every claim against the product data, and waits for a person to approve each change before it reaches the store.</p>
-        <div class="stack"><span>Shopify API</span><span>FastAPI</span><span>Next.js</span><span>Claude API</span></div>
+        <p>Writes search titles, descriptions, tags and alt text in the store's voice, checks every claim against the product data, and waits for a person to approve each change before it reaches the store.</p>
+        <ul>
+          <li>Review dashboard: old and new side by side, every claim numbered and linked to its source</li>
+          <li>Products with too little data are held back, not guessed at</li>
+          <li>Never overwrites an edit someone made in the meantime</li>
+          <li>About $0.84 of LLM cost for 500 products, from $0.0017 measured per product</li>
+        </ul>
+        <p class="mute small">On 2026-12-22 a second model found no invented facts in 52 texts by Claude Haiku 5.5: 26 sample products, two runs each. I wrote those products and tuned the prompt on them, so a real catalog needs its own test set.</p>
+        <a class="btn" href="https://github.com/jenazu/ai-portfolio/tree/main/projects/product-content">Read the code</a>
+        <div class="stack"><span>Shopify API</span><span>Next.js</span><span>React</span><span>TypeScript</span><span>FastAPI</span><span>Claude API</span><span>Docker</span></div>
       </article>
       <article class="proj">
         <span class="status">Planned</span>

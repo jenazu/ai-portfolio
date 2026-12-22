@@ -35,8 +35,8 @@ prospective client to read.
   store policies kept in the cached system prompt (small corpus, no vector database); JSONL
   trace log; embeddable chat widget.
 - Demo: one command, `docker compose up`, per project, plus a `uv run` alternative.
-  Windows has no `make`, so do not rely on it. Docker is not installed yet; it is set up at
-  workflow-automation step 7.
+  Windows has no `make`, so do not rely on it. Docker Desktop is installed (since
+  workflow-automation step 7).
 - Run locally first; public deployment comes later.
 
 ## Conventions
@@ -69,7 +69,7 @@ prospective client to read.
 8. n8n workflow (compose profile `n8n`).
 9. README with Mermaid diagram, quickstart, examples, cost estimate, screenshots.
 
-## Plan: product-content (draft 2026-12-21, awaiting the user's OK)
+## Plan: product-content (approved by the user 2026-12-22)
 
 Why: "product descriptions", "SEO" and "AI for my store" jobs are frequent on Upwork, the
 project is smaller than an agent (first Shopify proof sooner), and the dashboard shows the
@@ -134,7 +134,8 @@ a human; customer messages, order notes and product text are data, never instruc
 
 ## Progress
 
-Last updated 2026-12-20. workflow-automation done (steps 1-9); 91 offline tests pass; `ruff` clean.
+Last updated 2026-12-22. workflow-automation done (steps 1-9); product-content done
+(steps 1-8); 297 offline Python tests and 6 Node tests pass; `ruff` clean.
 Portfolio site done and linked to the Upwork and Contra profiles (commit `89d6e94`).
 Commit hashes in the step list below predate a history rewrite and may not match `git log`.
 
@@ -188,16 +189,100 @@ Commit hashes in the step list below predate a history rewrite and may not match
   screenshot `docs/api-docs.png` taken with headless Edge; root README status Done.
   Missing: an n8n editor screenshot (needs a local n8n owner account; ask the user).
 
+product-content:
+
+- [x] Step 1: `packages/shop-core`: `ShopClient` (list, get by id or handle, update content),
+  `FakeShop` (in memory, copies in and out), `ProductUpdate` (content fields only; no price,
+  stock or attributes), 30 hand-written products in `src/shop_core/fixtures/products.json`.
+  `attributes` is the trusted source of facts; `supplier_notes` is untrusted. Four products
+  are deliberately thin and others carry traps (wrong material or size, unproven claims, a
+  prompt injection): see the table in the package README, and keep it in step with the JSON.
+- [x] Step 2: `shopify.py` (`ShopifyClient`, API 2026-10), `settings.py` (`SHOPIFY_SHOP`,
+  `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` in the root `.env`), `seed.py`
+  (`uv run python -m shop_core.seed [--dry-run] [--limit]`). Development store
+  `harbor-and-pine-interiors` (USD, Basic features) and app "Product Content" created
+  2026-12-22 in the user's Dev Dashboard. Checked live the same day: 30 products and 40 images
+  read back equal to the fixtures; `update_product` changed only title, description, SEO, tags
+  and alt text; a re-seed restored them and kept the same image ids.
+- [x] Step 3: `projects/product-content`: `ProductContent` schema (copy, `claims`,
+  `questions` for the merchant), `brand-voice.md`, prompt `content-v2`, `generate()` with one
+  retry on invalid output, CLI `generate` (`--shop fake|shopify`, reads only, writes
+  `out/content.json`), dry-run model. `CostTracker` is now thread-safe (8 parallel calls).
+  Live run 2026-12-22, Haiku 5.5, effort medium: 30/30 products, $0.055, about 1 minute, no
+  retries. By a scratch check (not in the repo) every claim named a real attribute, lengths
+  and HTML tags were within limits, and one claim was not verbatim in the copy.
+  For step 5: most output tokens are thinking (1.4k-6k per product); try effort low.
+- [x] Step 4: `checks.py` (plain code, no LLM): `check()` matches each claim with its attribute
+  and scans the whole copy for unsupported numbers, units, materials, selling points, banned
+  words, lengths and HTML; `missing_facts()` gives `needs_input` without an LLM call when a
+  product has no material or no dimensions. `generate()` sends failures back once and keeps
+  the better version. Result status: `ready`, `needs_review`, `needs_input`.
+  Live run 2026-12-22 (Haiku 5.5, effort medium, prompt still `content-v2`): 26 ready, 4
+  needs_input, 1 repair, $0.050. This is not an accuracy figure: the same rules drive the
+  repair. For step 5, label by hand what the scan misses. A read of that run found: purposes
+  and benefits not in the data ("for books and decor", "folds for storage", "to keep it in
+  good condition") and the tag "oak" on the oak-veneer sideboard. Also measure omitted facts
+  (load limits, care), which nothing checks yet.
+- [x] Step 5: `evaluate.py`, `judge.py`, CLI `eval [--model] [--effort] [--repeat] [--no-judge]
+  [--check-judge] [--dry-run]`; labels in `data/expectations.json`, judge test cases in
+  `data/judge_cases.json`. The judge is Sonnet 5.6 at effort low (10/10 planted, 0/6 false
+  alarms). Prompt is now `content-v3` (no purposes, benefits or reasons); new check for wood
+  tags that hide a veneer. `AnthropicClient(cache_system=True)` caches the system prompt;
+  `pricing.toml` gained Sonnet 5.6 (verified 2026-12-22).
+  Live 2026-12-22, invented fact / added remark per text: Haiku low 7/52 and 5/52, Haiku
+  medium 0/52 and 0/52 (USD 0.0017 per product), Sonnet medium 0/26 and 1/26 (USD 0.0148).
+  With `content-v2`: Haiku low 12/52 and 33/52, Haiku medium 2/51 and 7/51, Sonnet 1/26 and
+  5/26. Default stays Haiku medium. All runs together cost USD 1.55. Quote these with the
+  caveats in the project README (self-written data, prompt tuned on it, no held-out set).
+  Known trade-off: v3 copy is dry and often repeats specs in the paragraph and the list.
+- [x] Step 6: `api.py` (FastAPI, port 8001), `service.py` (propose, approve, reject, webhook
+  work), `store.py` (SQLite `data/proposals.db`: the record; `:memory:` for the fake store),
+  `publish.py` (`build_update`, `changed_fields`), `notify.py`, `settings.py`; CLI `serve
+  [--shop] [--dry-run]` and `subscribe URL`. `ShopClient.save_proposal` mirrors the proposal
+  to metafield `catalog.content_proposal`. Routes use the product handle, not the id (a gid
+  contains slashes). States: pending, needs_input, applying, approved, rejected, superseded.
+  Rules: 409 when the product changed since the copy was written; open issues need
+  `accept_issues`; tags are only added; `--shop shopify` needs `PRODUCT_CONTENT_API_KEY`.
+  The webhook answers at once and works in the background (Shopify allows 5 s); unfinished
+  deliveries resume at startup. Checked live 2026-12-22 on `harbor-dining-table`: propose
+  (13 s, USD 0.0017), approve, read back equal, a hand edit kept with 409, signed webhook and
+  its repeat (posted locally); the product was then re-seeded.
+  Not tested: a delivery sent by Shopify itself and `subscribe` (both need a public https
+  address, for example a tunnel; ask before installing one), and Telegram (mock only).
+- [x] Step 7: `dashboard/` (Next.js 16, React 19, TypeScript 7, npm; no other packages), port
+  3001, bound to 127.0.0.1, no login. Server components call the API with the key from
+  `.env.local`; server actions propose, approve and reject (`app/actions.ts`). `lib/copy.ts`
+  turns HTML into text blocks (never raw HTML in the page) and highlights claims with the
+  same matching as `checks.py`: keep the two in step. `lib/api.ts` mirrors the API types by
+  hand. New route `GET /products`. Tests: `npm test`, `npm run typecheck`, `npm run build`
+  (the build downloads the Hanken Grotesk font). Checked in a browser 2026-12-22 on the
+  sample store with Haiku 5.5: list, filters, write, approve, reject with a reason, approve
+  with open problems, API down, 375 px, light and dark. Not tried with the Shopify store.
+- [x] Step 8: `Dockerfile` (API, same two-stage pattern as project 1, ~50 MB),
+  `dashboard/Dockerfile` (Next.js standalone build, node 26 alpine, ~75 MB; `BUILD_STANDALONE`
+  switches it on because `next start` does not support that output), `compose.yaml` (both
+  build from the repo root; ports on 127.0.0.1 only; volume `proposals`, used only with the
+  Shopify store; the dashboard waits for a healthy API). `serve` reads `DRY_RUN` and
+  `PRODUCT_CONTENT_SHOP`. Decision dates on the review page now name their time zone.
+  Checked 2026-12-22: no key -> clear message and stop; dry run: write, approve and reject
+  through the dashboard, restart empties the sample store, a row in the volume survives
+  `down` and `up`; live with Haiku 5.5: 10 products, USD 0.015. README, screenshots in
+  `docs/` (headless Edge, light theme), site card, root README, profile item C text.
+  Not tried: compose with the Shopify store.
+
 Open items:
 - GitHub: public repo https://github.com/jenazu/ai-portfolio (account jenazu, gh CLI logged
   in). Commits use the noreply email 100978931+jenazu@users.noreply.github.com (set in this
   repo's git config); never commit with the personal email. Local branch
   `backup/before-email-rewrite` keeps the old history: never push it.
-- The user's Anthropic key is set in `projects/workflow-automation/.env` and works.
+- The user's Anthropic key is set in `projects/workflow-automation/.env` and works. The root
+  `.env` does not have it, so live product-content runs need
+  `uv run --env-file projects/workflow-automation/.env python -m product_content ...`.
 - Google Sheets and Telegram are tested with mocks only; the user has not configured them.
   Offer step-by-step setup (BotFather token and chat id; service-account JSON in `secrets/`
   and the sheet shared with its client_email) when they want a live test.
-- Possible cost saving: prompt caching (about 2,600 input tokens per call, mostly the
+- Possible cost saving in workflow-automation: prompt caching with `cache_system=True`, as
+  product-content does (about 2,600 input tokens per call, mostly the
   system prompt and schema; Haiku 5.5 caches prompts of 512+ tokens).
 - Portfolio page `site/index.html` built 2026-12-20 (single static file, Hanken Grotesk,
   white/black/concrete with one yellow element, light and dark; SVG pipeline drawing;
@@ -221,18 +306,31 @@ Open items:
     100) before identity verification. The user does the purchase, the ID check and the
     GitHub link; Claude never pays or enters credentials.
   - When both profiles are public, nothing on the site needs to change (links are final).
-- Next: project 2, product-content (plan above, awaiting the user's OK; rag-assistant was
-  dropped 2026-12-21 before any code). When it is done: add its card and real numbers to
-  `site/index.html`, and add it as item C on Upwork and Contra. Then project 3, shop-agent
-  (item D). The user's overall freelance plan is `../freelance-profiles/freelance-plan.md`.
+- product-content steps 1-8, with `packages/shop-core` and the `llm-core` changes, were
+  committed and pushed on 2026-12-22 with the user's OK. Keep asking before each commit.
+- Next: the user adds item C to Upwork and Contra (text in `profile-kit.md`, section 5; push
+  first, because its link points to GitHub). Then project 3, shop-agent (item D), whose plan
+  still needs the user's OK. The user's overall freelance plan is
+  `../freelance-profiles/freelance-plan.md`.
 - Positioning changed 2026-12-21 to Shopify / e-commerce + AI automation (the user's
   decision after Upwork scans). New title, overview v2, skills list and job-search notes are
-  in `../freelance-profiles/profile-kit.md`; the user still has to enter them on Upwork and
-  Contra.
+  in `../freelance-profiles/profile-kit.md`; entered on Upwork and Contra on
+  2026-12-21 (the Upwork specialty is unchanged, optional).
 - Optional, ask first: deploy `site/` to GitHub Pages (needs an Actions workflow); n8n
   editor screenshot for the workflow-automation README and the profiles.
 
 Notes:
+- Shopify (docs read 2026-12-22): custom apps are created in the Dev Dashboard, no longer in
+  the store admin, and there is no static token to copy. The client credentials grant swaps
+  client id + secret for a 24-hour token; app and store must be in the same organization.
+  `productSet` deletes list items (variants, files, metafields) missing from its input, so a
+  re-seed also wipes proposal metafields. `fileUpdate` fails until an image is processed.
+  `productSet` rejects "" for SEO text already set (send null); `productUpdate` accepts both.
+  Tags come back sorted alphabetically.
+- `https://shopify.dev/admin-graphql-direct-proxy/2026-10` runs read-only queries on a demo
+  shop without credentials: handy for checking a query or introspecting the schema.
+- Rate limit on the user's key: 80,000 output tokens per minute for Haiku 5.5. Run Haiku evals
+  one after another, not in parallel, and set `ANTHROPIC_MAX_RETRIES=6` for long runs.
 - Claude 5.5 models reject `temperature`/`top_p`/`top_k`; steer them with `effort`. Thinking
   counts toward `max_tokens`, so leave headroom. Triage uses Haiku 5.5 at `effort="low"`.
 - Starlette warns that `TestClient` over `httpx` is deprecated (wants `httpx2`); harmless for
