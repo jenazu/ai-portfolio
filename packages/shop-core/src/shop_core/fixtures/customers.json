@@ -1,0 +1,156 @@
+[
+  {
+    "id": "gid://shopify/Customer/4001",
+    "first_name": "Nora",
+    "last_name": "Whitfield",
+    "email": "nora.whitfield@example.com",
+    "phone": ""
+  },
+  {
+    "id": "gid://shopify/Customer/4002",
+    "first_name": "Daniel",
+    "last_name": "Okafor",
+    "email": "daniel.okafor@example.com",
+    "phone": "+1-555-0111"
+  },
+  {
+    "id": "gid://shopify/Customer/4003",
+    "first_name": "Daniel",
+    "last_name": "Okafor",
+    "email": "d.okafor.studio@example.net",
+    "phone": "+1-555-0112"
+  },
+  {
+    "id": "gid://shopify/Customer/4004",
+    "first_name": "Priya",
+    "last_name": "Raman",
+    "email": "priya.raman@example.com",
+    "phone": ""
+  },
+  {
+    "id": "gid://shopify/Customer/4005",
+    "first_name": "Marcus",
+    "last_name": "Bell",
+    "email": "marcus.bell@example.org",
+    "phone": "+1-555-0114"
+  },
+  {
+    "id": "gid://shopify/Customer/4006",
+    "first_name": "Elena",
+    "last_name": "Vasquez",
+    "email": "elena.vasquez@example.com",
+    "phone": "+1-555-0115"
+  },
+  {
+    "id": "gid://shopify/Customer/4007",
+    "first_name": "Tom",
+    "last_name": "Hargrove",
+    "email": "tom.hargrove@example.com",
+    "phone": ""
+  },
+  {
+    "id": "gid://shopify/Customer/4008",
+    "first_name": "Aisha",
+    "last_name": "Karim",
+    "email": "aisha.karim@example.net",
+    "phone": "+1-555-0117"
+  },
+  {
+    "id": "gid://shopify/Customer/4009",
+    "first_name": "Grace",
+    "last_name": "Lindqvist",
+    "email": "grace.lindqvist@example.com",
+    "phone": "+1-555-0118"
+  },
+  {
+    "id": "gid://shopify/Customer/4010",
+    "first_name": "Owen",
+    "last_name": "Castellano",
+    "email": "owen.castellano@example.com",
+    "phone": ""
+  },
+  {
+    "id": "gid://shopify/Customer/4011",
+    "first_name": "Mei",
+    "last_name": "Tanaka",
+    "email": "mei.tanaka@example.org",
+    "phone": "+1-555-0120"
+  },
+  {
+    "id": "gid://shopify/Customer/4012",
+    "first_name": "Ruth",
+    "last_name": "Abernathy",
+    "email": "ruth.abernathy@example.com",
+    "phone": "+1-555-0121"
+  },
+  {
+    "id": "gid://shopify/Customer/4013",
+    "first_name": "Liam",
+    "last_name": "Forsythe",
+    "email": "liam.forsythe@example.com",
+    "phone": ""
+  },
+  {
+    "id": "gid://shopify/Customer/4014",
+    "first_name": "Sofia",
+    "last_name": "Marchetti",
+    "email": "sofia.marchetti@example.net",
+    "phone": "+1-555-0123"
+  },
+  {
+    "id": "gid://shopify/Customer/4015",
+    "first_name": "Jamal",
+    "last_name": "Whitaker",
+    "email": "jamal.whitaker@example.com",
+    "phone": "+1-555-0124"
+  },
+  {
+    "id": "gid://shopify/Customer/4016",
+    "first_name": "Hannah",
+    "last_name": "Brandt",
+    "email": "hannah.brandt@example.com",
+    "phone": ""
+  },
+  {
+    "id": "gid://shopify/Customer/4017",
+    "first_name": "Victor",
+    "last_name": "Almeida",
+    "email": "victor.almeida@example.org",
+    "phone": "+1-555-0126"
+  },
+  {
+    "id": "gid://shopify/Customer/4018",
+    "first_name": "Chloe",
+    "last_name": "Pemberton",
+    "email": "chloe.pemberton@example.com",
+    "phone": "+1-555-0127"
+  },
+  {
+    "id": "gid://shopify/Customer/4019",
+    "first_name": "Samir",
+    "last_name": "Haddad",
+    "email": "samir.haddad@example.com",
+    "phone": ""
+  },
+  {
+    "id": "gid://shopify/Customer/4020",
+    "first_name": "Ingrid",
+    "last_name": "Solberg",
+    "email": "ingrid.solberg@example.net",
+    "phone": "+1-555-0129"
+  },
+  {
+    "id": "gid://shopify/Customer/4021",
+    "first_name": "Peter",
+    "last_name": "Nakamura",
+    "email": "peter.nakamura@example.com",
+    "phone": "+1-555-0130"
+  },
+  {
+    "id": "gid://shopify/Customer/4022",
+    "first_name": "Olivia",
+    "last_name": "Drummond",
+    "email": "olivia.drummond@example.com",
+    "phone": ""
+  }
+]

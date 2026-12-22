@@ -110,7 +110,7 @@ If the API has a key, copy `dashboard/.env.example` to `dashboard/.env.local` an
 | `uv run python -m product_content generate --dry-run --limit 3` | write copy to `out/content.json`, without the API; the store is only read |
 | `uv run python -m product_content serve [--dry-run]` | run the API on port 8001 |
 | `uv run python -m product_content eval --dry-run` | score the copy for the sample products |
-| `uv run pytest projects/product-content packages/shop-core` | 205 tests, offline, no API key |
+| `uv run pytest projects/product-content packages/shop-core` | 370 tests, offline, no API key |
 | `npm test`, `npm run typecheck` (in `dashboard/`) | dashboard tests and types |
 
 `generate` also takes `--handle`, `--shop shopify`, `--model`, `--effort` and `--budget`.

@@ -13,6 +13,7 @@ link-mode = "copy"
 dev = [
     "llm-core",
     "product-content",
+    "shop-agent",
     "shop-core",
     "workflow-automation[sheets]",
     "pytest>=8",
@@ -22,6 +23,7 @@ dev = [
 [tool.uv.sources]
 llm-core = { workspace = true }
 product-content = { workspace = true }
+shop-agent = { workspace = true }
 shop-core = { workspace = true }
 workflow-automation = { workspace = true }
 
@@ -33,7 +35,7 @@ target-version = "py312"
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["llm_core", "product_content", "shop_core", "workflow_automation"]
+known-first-party = ["llm_core", "product_content", "shop_agent", "shop_core", "workflow_automation"]
 
 [tool.pytest.ini_options]
 # importlib mode: test files in different projects may share a name.

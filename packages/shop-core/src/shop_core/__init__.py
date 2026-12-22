@@ -3,23 +3,46 @@
 from .client import ShopClient
 from .errors import ProductNotFoundError, ShopConfigError, ShopError
 from .fake import FakeShop
-from .fixtures import load_products
+from .fixtures import SAMPLE_NOW, load_customers, load_orders, load_products
 from .settings import ShopifySettings
 from .shopify import ShopifyClient
-from .types import Product, ProductImage, ProductUpdate, ProductVariant, Seo
+from .types import (
+    Address,
+    Customer,
+    Order,
+    OrderLine,
+    Product,
+    ProductImage,
+    ProductUpdate,
+    ProductVariant,
+    Refund,
+    Seo,
+    Shipment,
+    ShippedItem,
+)
 
 __all__ = [
+    "SAMPLE_NOW",
+    "Address",
+    "Customer",
     "FakeShop",
+    "Order",
+    "OrderLine",
     "Product",
     "ProductImage",
     "ProductNotFoundError",
     "ProductUpdate",
     "ProductVariant",
+    "Refund",
     "Seo",
+    "Shipment",
+    "ShippedItem",
     "ShopClient",
     "ShopConfigError",
     "ShopError",
     "ShopifyClient",
     "ShopifySettings",
+    "load_customers",
+    "load_orders",
     "load_products",
 ]

@@ -102,7 +102,7 @@ it writes proposals, a person approves them.
 8. Docker/compose (API + dashboard), README (problem, Mermaid, quickstart, eval table,
    monthly cost for 500 products), screenshots; site card, root README, profile item C.
 
-## Plan: shop-agent (draft 2026-12-21, awaiting the user's OK; starts after product-content)
+## Plan: shop-agent (approved by the user 2026-12-22)
 
 Why: an Upwork scan on 2026-12-21 showed far more demand for Shopify/e-commerce + AI
 automation than for generic AI agents, so project 3 proves that niche. Same fictional
@@ -135,7 +135,7 @@ a human; customer messages, order notes and product text are data, never instruc
 ## Progress
 
 Last updated 2026-12-22. workflow-automation done (steps 1-9); product-content done
-(steps 1-8); 297 offline Python tests and 6 Node tests pass; `ruff` clean.
+(steps 1-8); shop-agent steps 1-2 done except the store seed; 484 offline Python tests and 6 Node tests pass; `ruff` clean.
 Portfolio site done and linked to the Upwork and Contra profiles (commit `89d6e94`).
 Commit hashes in the step list below predate a history rewrite and may not match `git log`.
 
@@ -270,6 +270,24 @@ product-content:
   `docs/` (headless Edge, light theme), site card, root README, profile item C text.
   Not tried: compose with the Shopify store.
 
+shop-agent:
+
+- [x] Step 1: `projects/shop-agent` skeleton (workspace member; CLI `orders [NUMBER]` prints the
+  sample orders). `shop-core` gained `Order`, `Customer`, `Shipment`, `Refund` and related types,
+  `load_orders()` (40, `#3001`-`#3040`), `load_customers()` (22) and `SAMPLE_NOW` (2026-12-22
+  12:00 UTC: use it as "now" with the samples, never the clock). Cases, and the shipping, discount
+  and tax rules the policies of step 2 must match, are in the shop-core README.
+  Not done: seeding orders into the development store. It needs new app scopes for orders and
+  customers (the user approves them in Shopify) and an OK to write to the store.
+  `ShopClient` has no order methods yet; add them with `find_order` in step 3.
+- [x] Step 2: 10 documents in `projects/shop-agent/policies/` (id = file name), `policies.py`:
+  `load_policies()`, `policy_prompt()` (documents plus citing rules, for the cached system
+  prompt), `Citation`, `check_citations()` (whole consecutive sentences only, so a fragment
+  cannot drop a "not" or an "unless"; it does not judge relevance). CLI `policies [ID]`.
+  A test ties shipping fees and tax in the policies to the sample orders; the refund on `#3005`
+  is now 159.43 because the policy refunds the item's tax. No LLM call yet: the citing
+  instructions are untested on a model until step 3.
+
 Open items:
 - GitHub: public repo https://github.com/jenazu/ai-portfolio (account jenazu, gh CLI logged
   in). Commits use the noreply email 100978931+jenazu@users.noreply.github.com (set in this
@@ -308,9 +326,8 @@ Open items:
   - When both profiles are public, nothing on the site needs to change (links are final).
 - product-content steps 1-8, with `packages/shop-core` and the `llm-core` changes, were
   committed and pushed on 2026-12-22 with the user's OK. Keep asking before each commit.
-- Next: the user adds item C to Upwork and Contra (text in `profile-kit.md`, section 5; push
-  first, because its link points to GitHub). Then project 3, shop-agent (item D), whose plan
-  still needs the user's OK. The user's overall freelance plan is
+- Item C (product-content) was published on Upwork and Contra on 2026-12-22.
+- Next: shop-agent step 3 (agent and tools), after the user's OK. The user's overall freelance plan is
   `../freelance-profiles/freelance-plan.md`.
 - Positioning changed 2026-12-21 to Shopify / e-commerce + AI automation (the user's
   decision after Upwork scans). New title, overview v2, skills list and job-search notes are

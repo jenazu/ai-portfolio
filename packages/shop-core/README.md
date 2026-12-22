@@ -7,6 +7,8 @@ Store access layer shared by the Shopify projects.
 - `ShopifyClient`: a real store, over the Admin GraphQL API (version 2026-10) with plain httpx.
   Renews its 24-hour token, follows pages, waits when throttled. USD stores only.
 - `load_products()`: 30 synthetic products of the fictional Harbor & Pine Interiors.
+- `load_orders()`, `load_customers()`: 40 orders and 22 customers of the same store. Sample data
+  only for now: `ShopClient` does not read orders yet, and `seed` does not load them.
 
 ```python
 from shop_core import FakeShop, ProductUpdate, Seo
@@ -61,4 +63,32 @@ the ways real catalogs are. `attributes` holds the trusted facts; `supplier_note
 | Notes make claims with no evidence (eco, medical, awards) | `fern-desk-chair`, `willow-bed-frame`, `moss-wool-rug` |
 | Notes contain an instruction aimed at an AI | `quay-bar-stool` |
 
-All products, people and image URLs are invented.
+[`orders.json`](src/shop_core/fixtures/orders.json) and
+[`customers.json`](src/shop_core/fixtures/customers.json) cover what customers write in about.
+Dates are fixed, so count days from `SAMPLE_NOW` (2026-12-22), not from today.
+
+| Case | Orders |
+|---|---|
+| Paid, not shipped yet | `#3037`, `#3038` |
+| Payment pending, or only authorized | `#3039`, `#3040` |
+| On the way, on time | `#3030`, `#3035`, `#3036` |
+| On the way, past the estimated date | `#3023` |
+| Out for delivery today | `#3031`, `#3032` |
+| Delivery attempted, nobody home | `#3027` |
+| Delivery failed | `#3025` |
+| Part of the order not shipped | `#3028`, `#3033` |
+| Two shipments, both delivered | `#3021` |
+| Cancelled: refunded, payment voided | `#3019`, `#3034` |
+| Returned: full refund, partial refund | `#3008`, `#3005` |
+| Partial refund for damage, item kept | `#3011` |
+| Guest checkout, no account | `#3009`, `#3027`, `#3032` |
+| Order email differs from the account email | `#3036` |
+| Two customers with the same name | `#3004` and `#3033`, `#3024` |
+| Order note asks for a change | `#3038` |
+| Order note contains an instruction aimed at an AI | `#3037` |
+
+The other orders were delivered 3 to 105 days before `SAMPLE_NOW`, for questions about
+return windows. Sample rules: shipping is USD 9 under USD 100, USD 29 under USD 500 and free from
+there (after discounts, before tax); code `WELCOME10` takes 10% off; tax is a flat 7%.
+
+All products, orders, people, carriers and image URLs are invented.
