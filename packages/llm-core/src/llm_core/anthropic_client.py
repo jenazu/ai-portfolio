@@ -30,9 +30,13 @@ class AnthropicClient(LLMClient):
         prices: PriceTable | None = None,
         tracker: CostTracker | None = None,
         http_client: httpx.Client | None = None,
+        cache_system: bool = False,
     ) -> None:
+        """`cache_system` caches the system prompt for 5 minutes: worth it when several calls
+        share one. The API ignores it for prompts under the model's minimum length."""
         super().__init__(default_model=default_model, prices=prices, tracker=tracker)
         self.settings = settings or AnthropicSettings()
+        self._cache_system = cache_system
         if self.settings.anthropic_api_key is None:
             raise LLMConfigError("ANTHROPIC_API_KEY is not set (add it to .env)")
         self._http = http_client or httpx.Client(
@@ -64,6 +68,9 @@ class AnthropicClient(LLMClient):
         }
         if system:
             body["system"] = system
+            if self._cache_system:
+                cache = {"type": "ephemeral"}
+                body["system"] = [{"type": "text", "text": system, "cache_control": cache}]
         if temperature is not None:
             body["temperature"] = temperature
         if tools:

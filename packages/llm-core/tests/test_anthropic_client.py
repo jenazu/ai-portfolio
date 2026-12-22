@@ -24,14 +24,14 @@ API_RESPONSE = {
 }
 
 
-def make_client(handler, *, retries: int = 0) -> AnthropicClient:
+def make_client(handler, *, retries: int = 0, **options) -> AnthropicClient:
     settings = AnthropicSettings(
         _env_file=None,
         anthropic_api_key=SecretStr("test-key"),
         anthropic_max_retries=retries,
     )
     http = httpx.Client(base_url="https://api.test", transport=httpx.MockTransport(handler))
-    return AnthropicClient(settings=settings, http_client=http)
+    return AnthropicClient(settings=settings, http_client=http, **options)
 
 
 def test_request_shape_and_response_parsing():
@@ -59,6 +59,18 @@ def test_request_shape_and_response_parsing():
     assert resp.stop_reason == "end_turn"
     expected = (1_000 * 0.10 + 200 * 0.50 + 100 * 0.125 + 200 * 0.20 + 400 * 0.01) / 1_000_000
     assert resp.cost_usd == pytest.approx(expected)
+
+
+def test_cache_system_marks_the_system_prompt():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.update(json.loads(request.content))
+        return httpx.Response(200, json=API_RESPONSE)
+
+    make_client(handler, cache_system=True).complete("Hi", system="sys")
+    cache = {"type": "ephemeral"}
+    assert seen["system"] == [{"type": "text", "text": "sys", "cache_control": cache}]
 
 
 def test_parse_usage_without_ttl_breakdown_treats_writes_as_5m():

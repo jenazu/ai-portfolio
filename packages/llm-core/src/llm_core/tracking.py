@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from threading import Lock
 
 from .errors import LLMError
 from .types import LLMResponse, Usage
@@ -14,17 +15,22 @@ class BudgetExceededError(LLMError):
 
 @dataclass
 class CostTracker:
-    """Accumulates usage across calls. Pass one to a client to track a job or session."""
+    """Accumulates usage across calls. Pass one to a client to track a job or session.
+
+    Safe to share between threads.
+    """
 
     budget_usd: float | None = None
     calls: int = 0
     usage: Usage = field(default_factory=Usage)
     cost_usd: float = 0.0
+    _lock: Lock = field(default_factory=Lock, init=False, repr=False, compare=False)
 
     def record(self, response: LLMResponse) -> None:
-        self.calls += 1
-        self.usage = self.usage + response.usage
-        self.cost_usd += response.cost_usd
+        with self._lock:
+            self.calls += 1
+            self.usage = self.usage + response.usage
+            self.cost_usd += response.cost_usd
 
     def check_budget(self) -> None:
         """Raise before a call if the budget is already spent."""
