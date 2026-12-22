@@ -5,6 +5,8 @@ Shared LLM layer for the portfolio projects.
 - `LLMClient`: one `complete()` call for every provider; subclasses implement `_call()`.
 - `AnthropicClient`: Claude Messages API over `httpx`, with retries on 429/5xx/529.
 - `FakeLLM`: scripted, offline replies for tests and key-less demos.
+- Tools: pass `tools=[...]`, run `response.tool_calls`, and send `response.content` back
+  unchanged with one `tool_result` per call. `cache_messages=True` caches a growing conversation.
 - `PriceTable`: USD prices per model from [`pricing.toml`](src/llm_core/pricing.toml),
   including Haiku 5.5's higher rates for prompts over 100k tokens.
 - `CostTracker`: running token/cost totals with an optional USD budget.

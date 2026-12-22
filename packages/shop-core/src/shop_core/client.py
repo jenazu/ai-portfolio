@@ -5,7 +5,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Any
 
-from .types import Product, ProductUpdate
+from .types import Order, Product, ProductUpdate
 
 
 class ShopClient(ABC):
@@ -38,4 +38,16 @@ class ShopClient(ABC):
         """Keep a content proposal beside the product, without changing its live content.
 
         A product holds one proposal; a new one replaces it.
+        """
+
+
+class OrderReader(ABC):
+    """Read orders. Kept apart from ShopClient: content tools have no business with them, and
+    `ShopifyClient` does not implement it yet."""
+
+    @abstractmethod
+    def get_order(self, number: str) -> Order:
+        """One order by its number, such as "#3028". Raises OrderNotFoundError.
+
+        This does not check who is asking; the caller must.
         """

@@ -8,7 +8,7 @@ Shipping costs depend on the order value after discounts and before tax:
 - Orders from USD 100 to USD 499.99 ship for USD 29.
 - Orders of USD 500 or more ship free.
 
-Small items leave our warehouse within 3 business days and travel by parcel. Large furniture leaves within 10 business days and travels by freight. If an order has both, we may send it in several shipments at no extra cost.
+Items priced under USD 300 each leave our warehouse within 3 business days and travel by parcel. Items priced at USD 300 or more each leave within 10 business days and travel by freight. An order with both kinds may arrive in several shipments at no extra cost.
 
 Each shipment has its own tracking number and estimated delivery date. Estimated dates are not guaranteed. We do not offer express shipping or delivery on a chosen date.
 

@@ -53,3 +53,12 @@ def test_every_call_is_logged(caplog):
     assert "tag=classify" in record.getMessage()
     assert "cost_usd=" in record.getMessage()
     assert record.cost_usd >= 0
+
+
+def test_scripted_tool_call():
+    block = {"type": "tool_use", "id": "1", "name": "look", "input": {"q": "x"}}
+    llm = FakeLLM([[block], "done"])
+    first, second = llm.complete("a"), llm.complete("b")
+    assert first.stop_reason == "tool_use"
+    assert [(c.name, c.input) for c in first.tool_calls] == [("look", {"q": "x"})]
+    assert second.stop_reason == "end_turn" and second.tool_calls == []

@@ -11,3 +11,7 @@ class ShopConfigError(ShopError):
 
 class ProductNotFoundError(ShopError):
     """The store has no product with this id or handle."""
+
+
+class OrderNotFoundError(ShopError):
+    """The store has no order with this number."""

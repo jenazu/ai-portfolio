@@ -8,7 +8,7 @@ from .pricing import PriceTable
 from .settings import AnthropicSettings
 from .structured import strict_json_schema
 from .tracking import BudgetExceededError, CostTracker
-from .types import LLMResponse, Message, Usage
+from .types import LLMResponse, Message, ToolCall, Usage
 
 __all__ = [
     "AnthropicClient",
@@ -22,6 +22,7 @@ __all__ = [
     "LLMResponse",
     "Message",
     "PriceTable",
+    "ToolCall",
     "UnknownModelError",
     "Usage",
     "strict_json_schema",

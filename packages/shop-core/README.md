@@ -7,8 +7,9 @@ Store access layer shared by the Shopify projects.
 - `ShopifyClient`: a real store, over the Admin GraphQL API (version 2026-10) with plain httpx.
   Renews its 24-hour token, follows pages, waits when throttled. USD stores only.
 - `load_products()`: 30 synthetic products of the fictional Harbor & Pine Interiors.
-- `load_orders()`, `load_customers()`: 40 orders and 22 customers of the same store. Sample data
-  only for now: `ShopClient` does not read orders yet, and `seed` does not load them.
+- `load_orders()`, `load_customers()`: 40 orders and 22 customers of the same store.
+  `FakeShop` serves the orders through `OrderReader`; `ShopifyClient` and `seed` do not handle
+  orders yet.
 
 ```python
 from shop_core import FakeShop, ProductUpdate, Seo

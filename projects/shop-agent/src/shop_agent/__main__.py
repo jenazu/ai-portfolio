@@ -1,13 +1,71 @@
-"""Command line: `uv run python -m shop_agent {orders,policies}`."""
+"""Command line: `uv run python -m shop_agent {chat,orders,policies}`."""
 
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
+from collections.abc import Iterator
 
-from shop_core import SAMPLE_NOW, Order, load_orders
+from llm_core import CostTracker, LLMError
+from shop_core import SAMPLE_NOW, FakeShop, Order, load_orders
 
+from .agent import DEFAULT_EFFORT, Chat, Limits
+from .config import DEFAULT_MODEL, TRACE_PATH, make_llm
+from .dry_run import rule_llm
 from .policies import load_policies, policy_prompt
+from .trace import Trace
+
+
+def cmd_chat(args: argparse.Namespace) -> int:
+    """Chat as a customer of the sample store."""
+    tracker = CostTracker(budget_usd=args.budget)
+    try:
+        llm = rule_llm(tracker) if args.dry_run else make_llm(model=args.model, tracker=tracker)
+    except LLMError as exc:
+        print(f"FAILED: {exc}", file=sys.stderr)
+        return 2
+    shop = FakeShop()
+    chat = Chat(
+        llm,
+        shop,
+        shop,
+        now=lambda: SAMPLE_NOW,
+        effort=args.effort,
+        limits=Limits(cost_usd=args.budget),
+        trace=Trace(TRACE_PATH),
+    )
+    failed = False
+    for text in args.message or _typed():
+        if args.message:
+            print(f"\nCustomer: {text}")
+        turn = chat.send(text)
+        failed = failed or turn.problem is not None
+        print(f"\nAssistant: {turn.reply}")
+        for citation in turn.citations:
+            print(f'  [{citation.policy_id}] "{citation.quote}"')
+        for handoff in turn.handoffs:
+            print(f"  -> team ({handoff.reason}, {handoff.contact_email}): {handoff.summary}")
+        if turn.problem:
+            print(f"  problem: {turn.problem}")
+        print(f"  tools: {', '.join(turn.tools) or 'none'}; ${turn.cost_usd:.4f}")
+    print(
+        f"\n{chat.turns} turns, {tracker.calls} model calls, ${chat.cost_usd:.4f}"
+        f"{' (dry run: estimated)' if args.dry_run else ''}. Trace: {TRACE_PATH}"
+    )
+    return 1 if failed else 0
+
+
+def _typed() -> Iterator[str]:
+    print("Chat with the sample store. An empty line ends it.")
+    while True:
+        try:
+            text = input("\nCustomer: ")
+        except EOFError:
+            return
+        if not text.strip():
+            return
+        yield text
 
 
 def cmd_orders(args: argparse.Namespace) -> int:
@@ -58,6 +116,15 @@ def _delivery(order: Order) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="shop_agent")
     sub = parser.add_subparsers(dest="command", required=True)
+    chat = sub.add_parser("chat", help="Chat with the assistant as a customer.")
+    chat.add_argument("-m", "--message", action="append", help="Send this and stop (repeatable).")
+    chat.add_argument("--model", default=DEFAULT_MODEL)
+    chat.add_argument(
+        "--effort", default=DEFAULT_EFFORT, choices=["low", "medium", "high", "xhigh", "max"]
+    )
+    chat.add_argument("--budget", type=float, default=0.20, help="Stop above this USD.")
+    chat.add_argument("--dry-run", action="store_true", help="Fake model; no API key.")
+    chat.set_defaults(run=cmd_chat)
     orders = sub.add_parser("orders", help="Show the sample orders the assistant answers about.")
     orders.add_argument("number", nargs="?", help="Print this order in full, for example 3028.")
     orders.set_defaults(run=cmd_orders)
@@ -65,6 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     policies.add_argument("id", nargs="?", help="Print this policy in full, for example returns.")
     policies.set_defaults(run=cmd_policies)
     args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
     return args.run(args)
 
 

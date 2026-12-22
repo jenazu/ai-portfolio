@@ -4,6 +4,7 @@ from decimal import Decimal
 import pytest
 
 from shop_agent.policies import Citation, check_citations, load_policies, policy_prompt
+from shop_agent.tools import business_days
 from shop_core import load_orders
 
 
@@ -101,3 +102,15 @@ def test_sample_orders_follow_the_shipping_and_tax_policies():
 def test_sample_shipments_are_in_the_area_we_ship_to():
     states = {order.shipping_address.state for order in load_orders()}
     assert not states & {"AK", "HI"}
+
+
+def test_sample_shipments_left_as_fast_as_the_policy_says():
+    shipping = load_policies()["shipping"].body
+    limit = int(re.search(r"under USD (\d+) each", shipping).group(1))
+    for order in load_orders():
+        prices = {line.sku: line.unit_price_usd for line in order.lines}
+        for shipment in order.shipments:
+            freight = any(prices[item.sku] >= limit for item in shipment.items)
+            assert ("Freight" in shipment.carrier) == freight, order.number
+            waited = business_days(order.created_at.date(), shipment.shipped_at.date())
+            assert waited <= (10 if freight else 3), order.number

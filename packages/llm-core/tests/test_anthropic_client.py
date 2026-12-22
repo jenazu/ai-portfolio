@@ -73,6 +73,28 @@ def test_cache_system_marks_the_system_prompt():
     assert seen["system"] == [{"type": "text", "text": "sys", "cache_control": cache}]
 
 
+def test_cache_messages_uses_automatic_caching():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.update(json.loads(request.content))
+        return httpx.Response(200, json=API_RESPONSE)
+
+    make_client(handler, cache_messages=True).complete("Hi", system="sys")
+    assert seen["cache_control"] == {"type": "ephemeral"}
+    assert seen["system"] == "sys"
+
+
+@pytest.mark.parametrize(("stop_reason", "calls"), [("tool_use", 1), ("max_tokens", 0)])
+def test_tool_calls_only_when_the_model_waits_for_them(stop_reason, calls):
+    call = {"type": "tool_use", "id": "toolu_1", "name": "look", "input": {"q": "x"}}
+    thinking = {"type": "thinking", "thinking": "", "signature": "abc"}
+    data = {**API_RESPONSE, "content": [thinking, call], "stop_reason": stop_reason}
+    resp = make_client(lambda request: httpx.Response(200, json=data)).complete("Hi", tools=[{}])
+    assert len(resp.tool_calls) == calls
+    assert resp.content == [thinking, call]  # to be sent back unchanged
+
+
 def test_parse_usage_without_ttl_breakdown_treats_writes_as_5m():
     usage = parse_usage({"input_tokens": 5, "output_tokens": 1, "cache_creation_input_tokens": 7})
     assert usage.cache_write_5m_tokens == 7

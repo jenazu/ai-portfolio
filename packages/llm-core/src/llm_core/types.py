@@ -14,6 +14,14 @@ class Message(BaseModel):
     content: str | list[dict[str, Any]]
 
 
+class ToolCall(BaseModel):
+    """The model asks for one tool to be run. Answer with a `tool_result` for this id."""
+
+    id: str
+    name: str
+    input: dict[str, Any]
+
+
 class Usage(BaseModel):
     """Token counts for one call, as reported by the provider."""
 
@@ -50,3 +58,15 @@ class LLMResponse(BaseModel):
     content: list[dict[str, Any]] = Field(
         default_factory=list, description="Raw provider content blocks (e.g. tool_use)."
     )
+
+    @property
+    def tool_calls(self) -> list[ToolCall]:
+        """Tools to run now. Empty unless the model stopped to wait for them: at any other
+        stop, such as `max_tokens`, a call in `content` can be cut short and must not run."""
+        if self.stop_reason != "tool_use":
+            return []
+        return [
+            ToolCall(id=block["id"], name=block["name"], input=block["input"])
+            for block in self.content
+            if block.get("type") == "tool_use"
+        ]

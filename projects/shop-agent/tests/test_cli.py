@@ -29,3 +29,12 @@ def test_lists_policies_and_prints_one(capsys):
     assert main(["policies", "returns"]) == 0
     assert "30 calendar days" in capsys.readouterr().out
     assert main(["policies", "nope"]) == 1
+
+
+def test_dry_run_chat(capsys, tmp_path, monkeypatch):
+    monkeypatch.setattr("shop_agent.__main__.TRACE_PATH", tmp_path / "chat.jsonl")
+    message = "Where is order 3028? elena.vasquez@example.com"
+    assert main(["chat", "--dry-run", "-m", message, "-m", "linen sofa"]) == 0
+    out = capsys.readouterr().out
+    assert "Harbor Dining Table" in out and "cove-linen-sofa" in out
+    assert "2 turns, 4 model calls" in out

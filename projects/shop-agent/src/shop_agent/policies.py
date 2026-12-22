@@ -21,7 +21,8 @@ say so and offer to pass it to the team; never fill the gap from what other stor
 
 Cite every rule you state: `policy_id` is the id of the document, and `quote` is one or more \
 whole sentences copied from it word for word. Quote the sentence with the rule, together with \
-any sentence that limits it."""
+any sentence that limits it. Sentences that do not follow each other in the document need \
+separate citations."""
 
 
 class Citation(BaseModel):

@@ -1,6 +1,14 @@
 import pytest
 
-from shop_core import FakeShop, ProductNotFoundError, ProductUpdate, Seo, ShopError, load_products
+from shop_core import (
+    FakeShop,
+    OrderNotFoundError,
+    ProductNotFoundError,
+    ProductUpdate,
+    Seo,
+    ShopError,
+    load_products,
+)
 
 
 @pytest.fixture
@@ -72,3 +80,11 @@ def test_proposal_does_not_change_the_product(shop):
     assert shop.proposals == {before.id: {"state": "pending"}}
     with pytest.raises(ProductNotFoundError):
         shop.save_proposal("nope", {})
+
+
+def test_reads_orders_by_number(shop):
+    order = shop.get_order("#3028")
+    order.lines.clear()
+    assert shop.get_order("#3028").lines
+    with pytest.raises(OrderNotFoundError):
+        shop.get_order("#9999")

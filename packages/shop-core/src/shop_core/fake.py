@@ -6,20 +6,22 @@ from collections.abc import Iterable
 from copy import deepcopy
 from typing import Any
 
-from .client import ShopClient
-from .errors import ProductNotFoundError, ShopError
-from .fixtures import load_products
-from .types import Product, ProductUpdate
+from .client import OrderReader, ShopClient
+from .errors import OrderNotFoundError, ProductNotFoundError, ShopError
+from .fixtures import load_orders, load_products
+from .types import Order, Product, ProductUpdate
 
 
-class FakeShop(ShopClient):
-    """Holds products in memory; starts from the synthetic fixtures by default.
+class FakeShop(ShopClient, OrderReader):
+    """Holds products and orders in memory; starts from the synthetic fixtures by default.
 
     Products are copied on the way in and out, so callers can change the store only
     through `update_product`, as with a real one.
     """
 
-    def __init__(self, products: Iterable[Product] | None = None) -> None:
+    def __init__(
+        self, products: Iterable[Product] | None = None, orders: Iterable[Order] | None = None
+    ) -> None:
         source = load_products() if products is None else products
         self._products: dict[str, Product] = {}
         handles: set[str] = set()
@@ -28,6 +30,8 @@ class FakeShop(ShopClient):
                 raise ValueError(f"duplicate product id or handle: {product.handle}")
             self._products[product.id] = product.model_copy(deep=True)
             handles.add(product.handle)
+        orders = load_orders() if orders is None else orders
+        self._orders = {order.number: order.model_copy(deep=True) for order in orders}
         self.updates: list[tuple[str, ProductUpdate]] = []
         self.proposals: dict[str, dict[str, Any]] = {}
 
@@ -66,6 +70,12 @@ class FakeShop(ShopClient):
     def save_proposal(self, product_id: str, proposal: dict[str, Any]) -> None:
         self._find(product_id)
         self.proposals[product_id] = deepcopy(proposal)
+
+    def get_order(self, number: str) -> Order:
+        try:
+            return self._orders[number].model_copy(deep=True)
+        except KeyError:
+            raise OrderNotFoundError(f"no order {number!r}") from None
 
     def _find(self, product_id: str) -> Product:
         try:
