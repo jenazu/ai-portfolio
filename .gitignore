@@ -27,8 +27,15 @@ htmlcov/
 *.sqlite3
 logs/
 *.jsonl
+out/
 chroma/
 .cache/
+
+# --- Node ---
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
 
 # --- Editors / OS ---
 .vscode/

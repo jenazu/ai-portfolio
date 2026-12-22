@@ -1,0 +1,25 @@
+[project]
+name = "product-content"
+version = "0.1.0"
+description = "Write product content for a Shopify store with an LLM, with every claim tied to product data."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.3",
+    "httpx>=0.29.0",
+    "llm-core",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "shop-core",
+    "uvicorn>=0.58.0",
+]
+
+[tool.uv.sources]
+llm-core = { workspace = true }
+shop-core = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/product_content"]

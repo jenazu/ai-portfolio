@@ -1,0 +1,50 @@
+# Run from this folder:
+#   docker compose up --build            live (needs ANTHROPIC_API_KEY in .env)
+#   DRY_RUN=1 docker compose up --build  fake model, no key ($env:DRY_RUN=1 in PowerShell)
+# Dashboard: http://localhost:3001   API docs: http://localhost:8001/docs
+#
+# The dashboard has no login, so both ports are published on 127.0.0.1 only. Keep it that way.
+
+name: product-content
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: projects/product-content/Dockerfile
+    image: product-content-api:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DRY_RUN: ${DRY_RUN:-}
+      PRODUCT_CONTENT_SHOP: ${PRODUCT_CONTENT_SHOP:-}
+      PRODUCT_CONTENT_API_KEY: ${PRODUCT_CONTENT_API_KEY:-}
+      PRODUCT_CONTENT_DB_PATH: /data/proposals.db
+    ports:
+      - "127.0.0.1:${API_PORT:-8001}:8001"
+    volumes:
+      # Used with a Shopify store. The sample store and its proposals live in memory.
+      - proposals:/data
+    # Not `unless-stopped`: a missing API key should stop with its message, not loop.
+    restart: on-failure:2
+
+  dashboard:
+    build:
+      context: ../..
+      dockerfile: projects/product-content/dashboard/Dockerfile
+    image: product-content-dashboard:local
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_URL: http://api:8001
+      # Stays on the Next.js server; the browser never gets it.
+      PRODUCT_CONTENT_API_KEY: ${PRODUCT_CONTENT_API_KEY:-}
+      TZ: ${TZ:-UTC}  # for the dates on the review page
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-3001}:3001"
+    restart: on-failure:2
+
+volumes:
+  proposals:

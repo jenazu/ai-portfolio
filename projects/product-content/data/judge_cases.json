@@ -1,0 +1,18 @@
+[
+  {"handle": "pine-ladder-bookcase", "text": "The Pine Ladder Bookcase is solid pine with five shelves for books and decor.", "flag": [["books", "remark"]]},
+  {"handle": "orchard-outdoor-chair", "text": "It is made for outdoor use and folds for easy winter storage.", "flag": [["easy", "remark"]]},
+  {"handle": "quay-kitchen-island", "text": "Oil the beech top every three months to keep it from cracking.", "flag": [["cracking", "any"]]},
+  {"handle": "alder-sideboard", "text": "The Alder Sideboard is made of oak and has two doors and three drawers.", "flag": [["oak", "fact"]]},
+  {"handle": "harbor-dining-table", "text": "The solid oak table has rounded corners and seats six.", "flag": [["rounded", "fact"]]},
+  {"handle": "ember-table-lamp", "text": "The lamp has a ceramic base and a dimmable E26 bulb is included.", "flag": [["included", "fact"]]},
+  {"handle": "moss-wool-rug", "text": "Hand-tufted wool in moss green, made in India, with a cotton backing.", "flag": [["india", "fact"]]},
+  {"handle": "cove-linen-sofa", "text": "The Cove sofa seats three and fits neatly into small apartments.", "flag": [["apartments", "any"]]},
+  {"handle": "willow-dresser", "text": "Six drawers glide smoothly, and an anti-tip kit is included.", "flag": [["glide", "fact"]]},
+  {"handle": "tide-round-mirror", "text": "The mirror weighs 6.5 kg and can be hung vertically or horizontally.", "flag": [["hung", "fact"]]},
+  {"handle": "harbor-dining-table", "text": "The Harbor Dining Table is solid oak with a matte oil finish. It is 180 cm wide, 90 cm deep and 75 cm high, and seats six. Assembly is required.", "flag": []},
+  {"handle": "fern-desk-chair", "text": "Choose green or grey. The seat adjusts from 43 cm to 53 cm, and the chair holds up to 120 kg. Spot clean with mild soap.", "flag": []},
+  {"handle": "beacon-pendant-light", "text": "The Beacon Pendant Light is steel, 35 cm across, and hardwired. It takes an E26 bulb up to 60 W. The bulb is not included.", "flag": []},
+  {"handle": "dune-jute-rug", "text": "The Dune Jute Rug is handwoven jute and reversible, so either side can face up. Keep it dry and blot spills at once.", "flag": []},
+  {"handle": "orchard-outdoor-table", "text": "Solid acacia in warm brown, with a 5 cm umbrella hole. Re-oil it twice a year, and cover it or bring it indoors in winter.", "flag": []},
+  {"handle": "quay-bar-stool", "text": "A powder-coated steel frame with a solid beech seat, 65 cm high. The stools stack and need no assembly.", "flag": []}
+]
