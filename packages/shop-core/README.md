@@ -8,8 +8,7 @@ Store access layer shared by the Shopify projects.
   Renews its 24-hour token, follows pages, waits when throttled. USD stores only.
 - `load_products()`: 30 synthetic products of the fictional Harbor & Pine Interiors.
 - `load_orders()`, `load_customers()`: 40 orders and 22 customers of the same store.
-  `FakeShop` serves the orders through `OrderReader`; `ShopifyClient` and `seed` do not handle
-  orders yet.
+  `FakeShop` and `ShopifyClient` both serve orders through `OrderReader`.
 
 ```python
 from shop_core import FakeShop, ProductUpdate, Seo
@@ -49,6 +48,26 @@ alone. Product images are text placeholders that Shopify downloads from placehol
 Facts and notes are stored as the product metafields `catalog.attributes` (JSON) and
 `catalog.supplier_notes`, because Shopify has no standard field for them. A content proposal goes into
 `catalog.content_proposal` (JSON); seeding a product again removes it.
+
+### Sample orders
+
+The orders need more access than the products. In the app, release a new version with these scopes
+added, then approve it in the store:
+`read_orders,write_orders,read_all_orders,write_customers,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders`
+
+Also request access to protected customer data, with name, email and address, in the Dev Dashboard;
+without it Shopify hides the fields that the assistant compares. Then, after the products:
+
+```
+uv run python -m shop_core.seed_orders --dry-run
+uv run python -m shop_core.seed_orders --limit 1
+uv run python -m shop_core.seed_orders
+```
+
+Dates move forward so that the sample's "today" is the day of the run. All 40 take about 9
+minutes, because a development store accepts five new orders a minute. The script refuses a live
+store, sends no email, and skips orders that exist. **It has only run against a mocked store so
+far**, so start with `--limit 1`.
 
 ## Sample data
 

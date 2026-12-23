@@ -109,7 +109,7 @@ uv run python -m workflow_automation demo --dry-run
 | `uv run python -m workflow_automation demo [--dry-run]` | start the API, post samples to it, show the results |
 | `uv run python -m workflow_automation process [--dry-run]` | run the 18 samples straight through the pipeline |
 | `uv run python -m workflow_automation eval [--dry-run]` | score the model against the hand-written labels |
-| `uv run pytest` | 91 tests, offline, no API key |
+| `uv run pytest projects/workflow-automation packages/llm-core` | 96 tests, offline, no API key |
 
 ### Optional: Google Sheets and Telegram
 

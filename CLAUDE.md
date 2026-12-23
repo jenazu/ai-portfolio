@@ -14,7 +14,7 @@ prospective client to read.
 |---|---|---|
 | 1st | `projects/workflow-automation` | Email/form → LLM classify + summarize + extract → CRM (SQLite mock) or Google Sheets → Telegram notification |
 | 2nd | `projects/product-content` | AI product content for a Shopify store: SEO titles, descriptions, tags and image alt text in brand voice, every claim checked against product data, reviewed in a React (Next.js) dashboard and written back as proposals. Replaced `rag-assistant` on 2026-12-21 |
-| 3rd | `projects/shop-agent` | Shopify store assistant: a support agent calling store tools (orders, stock, products, policies) with tool-call and cost limits and trace logs, plus AI product descriptions saved as drafts. Replaced the generic `tool-agent` on 2026-12-21 (Shopify + AI positioning) |
+| 3rd | `projects/shop-agent` | Shopify store assistant: a support agent calling store tools (orders, stock, products, policies) with tool-call and cost limits, trace logs, a React chat widget and handoffs to a person. Replaced the generic `tool-agent` on 2026-12-21 (Shopify + AI positioning) |
 
 ## Stack (agreed)
 
@@ -30,7 +30,7 @@ prospective client to read.
 - `packages/shop-core` (built in project 2, reused in 3): `ShopClient` interface, `FakeShop`
   on synthetic fixtures, `ShopifyClient` for the Admin GraphQL API over httpx.
 - product-content: Python pipeline and FastAPI; review dashboard in Next.js + TypeScript
-  (the only Node part of the repo; ask before installing Node tooling).
+  (ask before installing Node tooling).
 - shop-agent: hand-written tool-use loop (no LangChain) through `llm-core` on `shop-core`;
   store policies kept in the cached system prompt (small corpus, no vector database); JSONL
   trace log; embeddable chat widget.
@@ -135,7 +135,8 @@ a human; customer messages, order notes and product text are data, never instruc
 ## Progress
 
 Last updated 2026-12-23. workflow-automation done (steps 1-9); product-content done
-(steps 1-8); shop-agent steps 1-3 done except the store seed; 525 offline Python tests and 6 Node tests pass; `ruff` clean.
+(steps 1-8); shop-agent done (steps 1-8) except seeding orders into the real development store;
+656 offline Python tests and 11 Node tests pass; `ruff` clean.
 Portfolio site done and linked to the Upwork and Contra profiles (commit `89d6e94`).
 Commit hashes in the step list below predate a history rewrite and may not match `git log`.
 
@@ -279,7 +280,7 @@ shop-agent:
   and tax rules the policies of step 2 must match, are in the shop-core README.
   Not done: seeding orders into the development store. It needs new app scopes for orders and
   customers (the user approves them in Shopify) and an OK to write to the store.
-  `ShopifyClient` cannot read orders either: it does not implement `OrderReader` (step 3).
+  `ShopifyClient` could not read orders at this step either.
 - [x] Step 2: 10 documents in `projects/shop-agent/policies/` (id = file name), `policies.py`:
   `load_policies()`, `policy_prompt()` (documents plus citing rules, for the cached system
   prompt), `Citation`, `check_citations()` (whole consecutive sentences only, so a fragment
@@ -301,15 +302,32 @@ shop-agent:
   Haiku 5.5 8 chats (USD 0.011), about 10 times cheaper on the same five; one Haiku quote was rejected and
   repaired. This is a smoke test, not an accuracy figure. Default is Sonnet as agreed; step 4
   decides between them.
-- [ ] Step 4: eval, 30-40 labeled conversations, Haiku vs Sonnet. Not started; estimated at about
-  USD 1, and the proposed cap of USD 1.50 needs the user's OK before a live run.
-- [ ] Step 5: API (`POST /chat`, session budget, conversation log, handoff queue).
-- [ ] Step 6: React chat widget.
-- [ ] Step 7: n8n workflow, Dockerfile, compose.
-- [ ] Step 8: full README and screenshots, site card and hero text, profile item D, Contra
-  service 3.
-- [ ] Left from step 1: seed orders into the development store and read them with
-  `ShopifyClient` (needs the user's OK and new app scopes).
+- [x] Step 4: `evaluate.py`, 38 conversations in `data/conversations.json` (19 dev, 19 test), CLI
+  `eval [--split] [--id] [--repeat] [--workers] [--transcripts] [--rescore FILE]`; plain-code
+  checks, no judge. Live 2026-12-23, effort medium, prompt `agent-v3`: Sonnet 5.6 dev 19/19, test
+  57/57 (3 runs), USD 0.0057-0.0071 per conversation; Haiku 5.5 dev 57/57, test 53/57 (all four
+  are needless handoffs), USD 0.0005. All eval runs cost USD 0.83. Default stays Sonnet. The prompt
+  has never been tuned on the test split: keep it so, or write new test conversations.
+  Found on dev: Haiku claimed a handoff it had not made, so `agent.py` now rejects such a reply
+  (`says_passed_on` in the answer, plus an English pattern).
+- [x] Step 5: `service.py` (chats in memory, 30 min idle, one message at a time), `store.py`
+  (SQLite `data/chats.db`: log with masked emails, handoff queue), `api.py` (port 8002; `/chat` is
+  public, `/handoffs`, `/chats`, `/low-stock`, `/usage` take `X-API-Key`), `notify.py`,
+  `settings.py`, CLI `serve`. The session id is secret and differs from the logged chat id.
+- [x] Step 6: `widget/` (React 19, esbuild, TypeScript; installed with the user's OK): one file
+  `dist/widget.js` (72 KB gzipped, not in git), shadow DOM, chat kept in `sessionStorage`;
+  `demo.html` is served at `/`. Checked in a browser with Sonnet: desktop, 375 px, reload, Escape,
+  expired session. Not tried on the development store's theme (needs a public https address).
+- [x] Step 7: `Dockerfile`, `compose.yaml`, `n8n/workflow.json` (id `wfShopAlerts01`; webhooks
+  `handoff` and `check-stock`, schedule at 8:00). Checked 2026-12-23: dry run with n8n and a local
+  stand-in for Telegram (both alerts arrived, wrong secret -> 401), queue kept after down and up,
+  blank key -> clear message (llm-core now rejects ""), live chat in the container.
+- [x] Step 8: README, screenshots, root README, site card and hero text, texts for item D and
+  Contra service 3 in the profile kit (not published yet).
+- [x] Orders in Shopify, code only: `ShopifyClient.get_order()` (query checked on Shopify's demo
+  shop) and `shop_core.seed_orders`, tested against a mocked store.
+- [ ] Run `seed_orders` on the development store: the user first adds the scopes and the protected
+  customer data access listed in the shop-core README, then gives the OK. Start with `--limit 1`.
 
 Open items:
 - GitHub: public repo https://github.com/jenazu/ai-portfolio (account jenazu, gh CLI logged
@@ -350,8 +368,9 @@ Open items:
 - product-content steps 1-8, with `packages/shop-core` and the `llm-core` changes, were
   committed and pushed on 2026-12-22 with the user's OK. Keep asking before each commit.
 - Item C (product-content) was published on Upwork and Contra on 2026-12-22.
-- shop-agent steps 1-3 are committed locally and not pushed (2026-12-23); ask before pushing.
-- Next: shop-agent step 4 (eval), after the user's OK. The user's overall freelance plan is
+- shop-agent steps 1-8 are committed locally and not pushed (2026-12-23); ask before pushing.
+- Next, each needs the user's OK: push, then publish item D and Contra service 3. The site card and
+  item D link to GitHub, so push first. The user's overall freelance plan is
   `../freelance-profiles/freelance-plan.md`.
 - Positioning changed 2026-12-21 to Shopify / e-commerce + AI automation (the user's
   decision after Upwork scans). New title, overview v2, skills list and job-search notes are
@@ -370,6 +389,8 @@ Notes:
   Tags come back sorted alphabetically.
 - `https://shopify.dev/admin-graphql-direct-proxy/2026-10` runs read-only queries on a demo
   shop without credentials: handy for checking a query or introspecting the schema.
+- Shopify `refundCreate` needs `@idempotent(key: ...)` since 2026-07; `write_customers` for
+  `orderCreate` with a customer is a guess (the docs do not say), the first live order will tell.
 - Rate limit on the user's key: 80,000 output tokens per minute for Haiku 5.5. Run Haiku evals
   one after another, not in parallel, and set `ANTHROPIC_MAX_RETRIES=6` for long runs.
 - Claude 5.5 models reject `temperature`/`top_p`/`top_k`; steer them with `effort`. Thinking

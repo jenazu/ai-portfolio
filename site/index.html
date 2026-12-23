@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tuan Nghia: LLM automation portfolio</title>
-<meta name="claude:search" content="A one-page freelance portfolio for LLM integration and workflow automation. It shows a large drawing of an email and web-form triage pipeline, measured figures from the demo project, project cards, working principles and a monthly cost estimate. Styled like an architect's monograph: white, black and concrete grey with one yellow highlight.">
-<meta name="description" content="LLM integration, workflow automation and Python backends: working demos with measured cost and accuracy.">
+<title>Tuan Nghia: Shopify and AI automation portfolio</title>
+<meta name="claude:search" content="A one-page freelance portfolio for Shopify and AI automation work. It shows a large drawing of an email and web-form triage pipeline, measured figures from the demo project, project cards, working principles and a monthly cost estimate. Styled like an architect's monograph: white, black and concrete grey with one yellow highlight.">
+<meta name="description" content="AI automation for Shopify and online stores: support assistants, product content and workflows, with measured cost and accuracy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -79,7 +79,7 @@ svg .hi-s{fill:var(--hi-ink);font-size:12.5px}
 
 /* Projects */
 .projects{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.projects{grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr)}}
+@media(min-width:900px){.projects{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .proj{background:var(--bg);padding:clamp(20px,2.4vw,32px);display:flex;flex-direction:column;gap:14px}
 .status{align-self:start;font-size:13px;font-weight:700;padding:3px 10px;border:1.5px solid var(--line);border-radius:99px}
 .status.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -120,7 +120,7 @@ footer{padding-block:20px;font-size:14px;color:var(--mute)}
 
 <header>
   <div class="wrap band" style="padding-block:14px">
-    <span><b>Tuan Nghia</b> <span class="mute">· LLM integration and workflow automation</span></span>
+    <span><b>Tuan Nghia</b> <span class="mute">· Shopify and AI automation</span></span>
     <nav aria-label="Sections">
       <a href="#projects">Projects</a>
       <a href="#how">How I work</a>
@@ -134,9 +134,9 @@ footer{padding-block:20px;font-size:14px;color:var(--mute)}
 <section class="band">
   <div class="wrap hero">
     <div class="lede">
-      <h1>LLM workflows that run on real inboxes, forms and databases.</h1>
+      <h1>AI that takes repetitive work off an online store.</h1>
       <div style="display:grid;gap:14px">
-        <p>I build Python backends that put a language model to work inside an existing process: reading and routing messages, answering from company documents, or acting through tools. Each one is tested offline, logs the cost of every call, and starts with one command.</p>
+        <p>I build support assistants, product content tools and message workflows for Shopify and other stores, from the React front end to the Python API. Each one is tested offline, logs the cost of every model call, and leaves risky decisions to a person.</p>
         <p class="mute small">The drawing below is the first demo project, and it runs as shown.</p>
       </div>
     </div>
@@ -227,7 +227,7 @@ footer{padding-block:20px;font-size:14px;color:var(--mute)}
         <div class="fig"><b>18 / 18</b><span>labeled sample messages triaged correctly</span></div>
         <div class="fig"><b>$0.0004</b><span>LLM cost per message, measured</span></div>
         <div class="fig"><b>1.75 s</b><span>average time per message</span></div>
-        <div class="fig"><b>91</b><span>tests, run offline with no API key</span></div>
+        <div class="fig"><b>96</b><span>tests, run offline with no API key</span></div>
       </div>
       <p class="note">Measured on 2026-12-20 with Claude Haiku 5.5 against 18 messages I wrote and labeled for this project, and tuned the prompt on. That shows the pipeline works on the cases it was designed for; on a client project the first step is to label 100 to 200 of their real messages and measure again.</p>
     </div>
@@ -269,10 +269,18 @@ footer{padding-block:20px;font-size:14px;color:var(--mute)}
         <div class="stack"><span>Shopify API</span><span>Next.js</span><span>React</span><span>TypeScript</span><span>FastAPI</span><span>Claude API</span><span>Docker</span></div>
       </article>
       <article class="proj">
-        <span class="status">Planned</span>
-        <h3>Shopify store assistant</h3>
-        <p>Answers order, stock and policy questions from a store's own data through tools, with a cap on tool calls and cost per session, a step-by-step trace, and a hand-off to a person for anything risky. Drafts product descriptions checked against the product data.</p>
-        <div class="stack"><span>Claude tool use</span><span>Shopify API</span><span>n8n</span><span>JSONL traces</span></div>
+        <span class="status done">Done</span>
+        <h3>Support assistant for a Shopify store</h3>
+        <p>A chat widget that answers order, stock and policy questions from the store's own data. It can read the store but not change it: cancellations, returns and complaints go to a person with the facts collected.</p>
+        <ul>
+          <li>An order opens only with its number and its own email address</li>
+          <li>Store rules are quoted, and code checks each quote word for word</li>
+          <li>Limits on messages, tool calls and cost for every chat</li>
+          <li>Handoffs and low stock reach the team on Telegram through n8n</li>
+        </ul>
+        <p class="mute small">On 2026-12-23 Claude Sonnet 5.6 passed all 57 runs of 19 test conversations kept aside while I tuned the prompt, at about $0.006 each; Claude Haiku 5.5 passed 53 at about a tenth of the cost. I wrote the conversations, so a real store needs its own.</p>
+        <a class="btn" href="https://github.com/jenazu/ai-portfolio/tree/main/projects/shop-agent">Read the code</a>
+        <div class="stack"><span>Shopify API</span><span>React</span><span>TypeScript</span><span>FastAPI</span><span>Claude tool use</span><span>n8n</span><span>Docker</span></div>
       </article>
     </div>
   </div>
