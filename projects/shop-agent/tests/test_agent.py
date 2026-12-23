@@ -17,9 +17,9 @@ HANDOFF = {
 }
 
 
-def answer(reply="Hello.", *quotes, policy="returns"):
+def answer(reply="Hello.", *quotes, policy="returns", passed_on=False):
     citations = [{"policy_id": policy, "quote": quote} for quote in quotes]
-    return json.dumps({"reply": reply, "citations": citations})
+    return json.dumps({"reply": reply, "citations": citations, "says_passed_on": passed_on})
 
 
 def use(name, arguments, id="t1"):
@@ -163,3 +163,22 @@ def test_trace_has_every_step_and_masks_emails(tmp_path):
     assert [e["event"] for e in events] == ["customer", "model", "tool", "model", "reply"]
     assert {e["session"] for e in events} == {chat.id}
     assert "elena.vasquez@" not in text and "e***@example.com" in text
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        answer("Listo, el equipo ya lo tiene.", passed_on=True),
+        answer("I\u2019ve passed your request to our team."),  # reported as False
+    ],
+)
+def test_a_handoff_that_did_not_happen_is_not_claimed(claim):
+    chat, llm = make_chat([claim, [use("handoff_to_human", HANDOFF)], claim])
+    turn = chat.send("I want to return it")
+    assert len(turn.handoffs) == 1 and turn.problem is None
+    assert "handoff_to_human has not succeeded" in llm.calls[1].messages[-1].content
+
+
+def test_offering_a_handoff_is_not_a_claim():
+    chat, llm = make_chat([answer("I can pass this to our team. Shall I?")])
+    assert chat.send("hm").problem is None and len(llm.calls) == 1

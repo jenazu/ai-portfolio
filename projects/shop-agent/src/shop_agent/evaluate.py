@@ -136,7 +136,12 @@ def check(result: Result, expected: Conversation) -> list[str]:
 
 
 def run_eval(
-    conversations: Sequence[Conversation], llm: LLMClient, *, effort: str, repeat: int = 1
+    conversations: Sequence[Conversation],
+    llm: LLMClient,
+    *,
+    effort: str,
+    repeat: int = 1,
+    workers: int = WORKERS,
 ) -> Report:
     def run(job: tuple[int, Conversation]) -> Result:
         number, conversation = job
@@ -165,7 +170,7 @@ def run_eval(
         model=llm.default_model,
         effort=effort,
         prompt_version=PROMPT_VERSION,
-        results=_map_warm(run, jobs),
+        results=_map_warm(run, jobs, workers),
     )
 
 
@@ -219,12 +224,12 @@ def format_report(
     return "\n".join([*lines, *(f"  {name:<34}{value}" for name, value in summary.items())])
 
 
-def _map_warm[T, R](run: Callable[[T], R], items: Sequence[T]) -> list[R]:
+def _map_warm[T, R](run: Callable[[T], R], items: Sequence[T], workers: int) -> list[R]:
     """Run the first item alone, so the others can read the prompt cache it writes."""
     if not items:
         return []
     first = run(items[0])
-    with ThreadPoolExecutor(WORKERS) as pool:
+    with ThreadPoolExecutor(workers) as pool:
         return [first, *pool.map(run, items[1:])]
 
 

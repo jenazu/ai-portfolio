@@ -101,7 +101,11 @@ def test_each_check(got, labels, failure):
 
 
 def test_run_and_summary():
-    llm = FakeLLM(lambda messages, system: json.dumps({"reply": "It is 29.", "citations": []}))
+    llm = FakeLLM(
+        lambda messages, system: json.dumps(
+            {"reply": "It is 29.", "citations": [], "says_passed_on": False}
+        )
+    )
     good = expect(say=["29"]).model_copy(update={"id": "good"})
     bad = expect(say=["30"]).model_copy(update={"id": "bad", "split": "test"})
     report = run_eval([good, bad], llm, effort="low", repeat=2)
@@ -122,7 +126,11 @@ def test_dry_run_and_rescore(capsys, tmp_path):
     assert "passed" in capsys.readouterr().out
     assert main(["eval", "--dry-run", "--id", "nope"]) == 1
     saved = tmp_path / "run.json"
-    llm = FakeLLM(lambda messages, system: json.dumps({"reply": "Hi", "citations": []}))
+    llm = FakeLLM(
+        lambda messages, system: json.dumps(
+            {"reply": "Hi", "citations": [], "says_passed_on": False}
+        )
+    )
     report = run_eval([load_conversations()["alaska"]], llm, effort="low")
     saved.write_text(report.model_dump_json(), encoding="utf-8")
     assert main(["eval", "--rescore", str(saved)]) == 0

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -36,11 +37,21 @@ CHAT_FULL = (
 TOO_LONG = "That message is too long for me. Could you send a shorter version?"
 
 _TOOL_LIMIT = "The tool limit of this chat is reached. Answer with what you have, or hand off."
+_NOT_PASSED_ON = (
+    "the reply says that the team has the request, but handoff_to_human has not succeeded in this "
+    "chat. Call it now, or remove the claim"
+)
+# Catches a model that makes the claim and reports the opposite. English only.
+_CLAIM = re.compile(
+    r"\b(?:i have|i've) (?:now |already |just )?(?:passed|sent|forwarded|handed)\b"
+    r"[^.?!]*\b(?:team|them)\b",
+    re.IGNORECASE,
+)
 _REPAIR = """\
 An automatic check rejected your last answer, and the customer has not seen it:
 {problems}
-Send the full answer again with this corrected. If no policy sentence supports a rule, remove \
-the rule from the reply."""
+Correct this, calling a tool first if one is needed, and send the full answer again. If no \
+policy sentence supports a rule, remove the rule from the reply."""
 
 
 class Answer(BaseModel):
@@ -50,6 +61,9 @@ class Answer(BaseModel):
 
     reply: str = Field(min_length=1)
     citations: list[Citation]
+    says_passed_on: bool = Field(
+        description="The reply says that something was passed to the team, now or earlier."
+    )
 
 
 @dataclass(frozen=True)
@@ -76,6 +90,11 @@ class Turn:
 
 
 ANSWER_SCHEMA = strict_json_schema(Answer)
+
+
+def claims_handoff(answer: Answer) -> bool:
+    """Whether the customer would believe that the team has the request."""
+    return answer.says_passed_on or bool(_CLAIM.search(answer.reply.replace("\u2019", "'")))
 
 
 class _Failed(Exception):
@@ -157,6 +176,8 @@ class Chat:
             try:
                 answer = Answer.model_validate_json(response.text)
                 problems = check_citations(answer.citations)
+                if not self.toolbox.handoffs and claims_handoff(answer):
+                    problems.append(_NOT_PASSED_ON)
             except ValueError as exc:
                 problems = [str(exc)]
             if not problems:

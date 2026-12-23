@@ -11,7 +11,7 @@ from shop_agent.tools import (
     business_days,
     tool_definitions,
 )
-from shop_core import SAMPLE_NOW, FakeShop, ShopError
+from shop_core import SAMPLE_NOW, FakeShop, ShopError, load_orders
 
 ELENA = {"order_number": "3028", "email": "elena.vasquez@example.com"}
 
@@ -156,3 +156,9 @@ def test_store_failure_is_reported_without_details(box, monkeypatch):
     monkeypatch.setattr(box._shop, "list_products", broken)
     result, failed = box.run("search_products", {"query": "sofa", "max_price_usd": None})
     assert failed and "secret" not in result
+
+
+def test_examples_in_tool_descriptions_are_not_real_orders():
+    # The model repeats them to customers.
+    text = json.dumps(tool_definitions())
+    assert not [order.number for order in load_orders() if order.number.strip("#") in text]

@@ -41,7 +41,7 @@ class FindOrder(_Input):
     """Look up one order: items, payment, shipments, refunds. Needs the order number and the
     email used for the order, both given by the customer in this chat. Never guess either."""
 
-    order_number: str = Field(description='The order number, such as "#3028".')
+    order_number: str = Field(description='The order number, such as "#1234".')
     email: str = Field(description="The email address the customer gave.")
 
 
@@ -284,7 +284,7 @@ def _order_number(text: str) -> str:
     """ "3028", "#3028" and "order 3028" all mean "#3028"."""
     digits = re.sub(r"\D", "", text)
     if not digits:
-        raise ToolError("order_number has no digits. Order numbers look like #3028.")
+        raise ToolError("order_number has no digits. Order numbers look like #1234.")
     return f"#{digits}"
 
 

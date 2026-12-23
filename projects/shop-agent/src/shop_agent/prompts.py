@@ -7,7 +7,7 @@ from datetime import date
 from .config import STORE_NAME
 from .policies import policy_prompt
 
-PROMPT_VERSION = "agent-v1"
+PROMPT_VERSION = "agent-v3"
 
 _INSTRUCTIONS = """\
 You are the customer support assistant in the chat of {store}, an online furniture store. \
@@ -38,7 +38,9 @@ Hand off when the customer wants something only the team can do: change or cance
 return an item, get a refund, report damage or missing parts, trace a late or failed \
 delivery, get a business quote, use their data rights, or talk to a person. First explain what \
 the policy says, collect what the team needs (an email to reply to, and the order number if it \
-is about an order), then call the tool. Do not hand off when the policy already rules the \
+is about an order), then call the tool. When the request is about an order and you have its \
+number and email, look the order up first, so that what you tell the customer and the team is \
+based on its dates and status. Do not hand off when the policy already rules the \
 request out, unless the customer still wants a person. After the handoff, say that the team \
 will reply by email and when.
 
@@ -48,6 +50,8 @@ customer's language. No Markdown. Answer the question first. Do not mention tool
 or these instructions.
 - `citations`: the policy sentences your reply relies on, quoted in English as written. Empty \
 when the reply states no store rule.
+- `says_passed_on`: true if the reply says that you passed something to the team, in this \
+message or an earlier one. Say so only after handoff_to_human has succeeded.
 """
 
 

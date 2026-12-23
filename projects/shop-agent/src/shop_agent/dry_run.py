@@ -16,7 +16,13 @@ def rule_llm(tracker: CostTracker | None = None) -> FakeLLM:
         content = messages[-1].content
         if not isinstance(content, str):
             result = content[0]["content"]
-            return json.dumps({"reply": f"(dry run) The tool said: {result}", "citations": []})
+            return json.dumps(
+                {
+                    "reply": f"(dry run) The tool said: {result}",
+                    "citations": [],
+                    "says_passed_on": False,
+                }
+            )
         email = re.search(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", content)
         number = re.search(r"#?\d{4,}", content)
         if email and number:
