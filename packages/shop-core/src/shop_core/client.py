@@ -42,8 +42,7 @@ class ShopClient(ABC):
 
 
 class OrderReader(ABC):
-    """Read orders. Kept apart from ShopClient: content tools have no business with them, and
-    `ShopifyClient` does not implement it yet."""
+    """Read orders. Kept apart from ShopClient: content tools have no business with them."""
 
     @abstractmethod
     def get_order(self, number: str) -> Order:

@@ -9,6 +9,7 @@ from shop_agent.tools import (
     NO_MATCH,
     Toolbox,
     business_days,
+    describe_order,
     tool_definitions,
 )
 from shop_core import SAMPLE_NOW, FakeShop, ShopError, load_orders
@@ -162,3 +163,19 @@ def test_examples_in_tool_descriptions_are_not_real_orders():
     # The model repeats them to customers.
     text = json.dumps(tool_definitions())
     assert not [order.number for order in load_orders() if order.number.strip("#") in text]
+
+
+def test_an_order_without_an_email_opens_for_nobody():
+    [order] = [order for order in load_orders() if order.number == "#3028"]
+    shop = FakeShop(orders=[order.model_copy(update={"email": ""})])
+    box = Toolbox(shop, shop, now=lambda: SAMPLE_NOW)
+    for email in ("", " ", "elena.vasquez@example.com"):
+        assert box.run("find_order", {"order_number": "3028", "email": email}) == (NO_MATCH, True)
+
+
+def test_a_shipment_without_an_estimate():
+    [order] = [order for order in load_orders() if order.number == "#3030"]
+    shipment = order.shipments[0].model_copy(update={"estimated_delivery_at": None})
+    order = order.model_copy(update={"shipments": [shipment]})
+    [described] = describe_order(order, SAMPLE_NOW.date(), {})["shipments"]
+    assert described["estimated_delivery"] is None and described["business_days_late"] is None

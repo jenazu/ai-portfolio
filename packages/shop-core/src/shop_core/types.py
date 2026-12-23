@@ -109,7 +109,7 @@ class Shipment(_StoreModel):
     status: Literal["in_transit", "out_for_delivery", "attempted_delivery", "delivered", "failure"]
     carrier: str
     tracking_number: str
-    estimated_delivery_at: AwareDatetime
+    estimated_delivery_at: AwareDatetime | None = None  # not every carrier gives one
     delivered_at: AwareDatetime | None = None
     items: list[ShippedItem] = Field(min_length=1)
 

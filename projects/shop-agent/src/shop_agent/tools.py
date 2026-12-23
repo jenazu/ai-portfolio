@@ -156,8 +156,10 @@ class Toolbox:
             order = self._orders.get_order(number)
         except OrderNotFoundError:
             order = None
-        # One answer for both cases: a different one would confirm that the order exists.
-        if order is None or order.email.casefold() != request.email.strip().casefold():
+        # One answer for all cases: a different one would confirm that the order exists. An order
+        # can lack an email in a real store, and then nobody can prove that it is theirs.
+        email = request.email.strip().casefold()
+        if order is None or not email or order.email.casefold() != email:
             self.failed_lookups += 1
             raise ToolError(NO_MATCH)
         self.verified_orders.add(number)
@@ -224,7 +226,8 @@ def describe_order(order: Order, today: date, handles: dict[str, str]) -> dict[s
         for item in shipment.items:
             waiting[item.sku] -= item.quantity
         delivered = shipment.delivered_at.date() if shipment.delivered_at else None
-        estimated = shipment.estimated_delivery_at.date()
+        due = shipment.estimated_delivery_at
+        estimated = due.date() if due else None
         entry: dict[str, Any] = {
             "items": [f"{item.quantity} x {titles[item.sku]}" for item in shipment.items],
             "status": shipment.status,
@@ -237,7 +240,7 @@ def describe_order(order: Order, today: date, handles: dict[str, str]) -> dict[s
         else:
             entry |= {
                 "estimated_delivery": estimated,
-                "business_days_late": business_days(estimated, today),
+                "business_days_late": business_days(estimated, today) if estimated else None,
             }
         shipments.append(entry)
     not_shipped = [f"{n} x {titles[sku]}" for sku, n in waiting.items() if n > 0]

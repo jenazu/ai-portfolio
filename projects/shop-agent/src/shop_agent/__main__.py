@@ -6,16 +6,25 @@ import argparse
 import logging
 import sys
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import uvicorn
 
 from llm_core import CostTracker, LLMError
-from shop_core import SAMPLE_NOW, FakeShop, Order, load_orders
+from shop_core import (
+    SAMPLE_NOW,
+    FakeShop,
+    Order,
+    ShopError,
+    ShopifyClient,
+    ShopifySettings,
+    load_orders,
+)
 
 from .agent import DEFAULT_EFFORT, Chat, Limits
 from .api import create_app
-from .config import DEFAULT_MODEL, EVAL_DIR, TRACE_PATH, make_llm
+from .config import DEFAULT_MODEL, ENV_FILES, EVAL_DIR, TRACE_PATH, make_llm
 from .dry_run import rule_llm
 from .evaluate import WORKERS, Report, format_report, load_conversations, run_eval
 from .notify import HandoffWebhook
@@ -115,15 +124,16 @@ def cmd_serve(args: argparse.Namespace) -> int:
     dry_run = args.dry_run or settings.dry_run
     shop_name = args.shop or settings.shop_agent_shop
     api_key = settings.shop_agent_api_key and settings.shop_agent_api_key.get_secret_value()
-    if shop_name == "shopify" and not api_key:
+    real = shop_name == "shopify"
+    if real and not api_key:
         print("FAILED: set SHOP_AGENT_API_KEY to use a real store", file=sys.stderr)
         return 2
     tracker = CostTracker(budget_usd=settings.api_budget_usd)
     model = args.model or settings.shop_agent_model
     try:
         llm = rule_llm(tracker) if dry_run else make_llm(model=model, tracker=tracker)
-        shop = FakeShop()
-    except LLMError as exc:
+        shop = ShopifyClient(ShopifySettings(_env_file=ENV_FILES)) if real else FakeShop()
+    except (LLMError, ShopError) as exc:
         print(f"FAILED: {exc}", file=sys.stderr)
         return 2
     service = ChatService(
@@ -131,7 +141,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
         shop,
         shop,
         ChatStore(settings.shop_agent_db_path),
-        now=lambda: SAMPLE_NOW,
+        now=lambda: datetime.now(UTC) if real else SAMPLE_NOW,
         limits=Limits(cost_usd=settings.chat_budget_usd),
         chats_per_hour=settings.chats_per_hour,
         trace=Trace(TRACE_PATH),

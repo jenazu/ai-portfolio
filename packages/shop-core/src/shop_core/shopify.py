@@ -11,15 +11,16 @@ import json
 import logging
 import re
 import time
+from collections import Counter
 from typing import Any
 
 import httpx
 from pydantic import ValidationError
 
-from .client import ShopClient
-from .errors import ProductNotFoundError, ShopConfigError, ShopError
+from .client import OrderReader, ShopClient
+from .errors import OrderNotFoundError, ProductNotFoundError, ShopConfigError, ShopError
 from .settings import ShopifySettings
-from .types import Product, ProductUpdate
+from .types import Order, Product, ProductUpdate
 
 logger = logging.getLogger("shop_core")
 
@@ -80,6 +81,48 @@ query GetProduct($identifier: ProductIdentifierInput!) {
     + _PRODUCT_FIELDS
 )
 
+# `name` is a search, not an exact match, so the caller compares the result.
+# `processedAt` is when the buyer ordered; `createdAt` differs for imported orders.
+FIND_ORDER = """
+query FindOrder($query: String!) {
+  shop { currencyCode }
+  orders(first: 5, query: $query) {
+    nodes {
+      id name processedAt email note displayFinancialStatus cancelledAt cancelReason
+      customer { id }
+      cancellation { staffNote }
+      totalDiscountsSet { shopMoney { amount } }
+      totalShippingPriceSet { shopMoney { amount } }
+      totalTaxSet { shopMoney { amount } }
+      shippingAddress { name address1 address2 city provinceCode zip countryCodeV2 }
+      lineItems(first: 100) {
+        nodes {
+          id sku title variantTitle quantity
+          originalUnitPriceSet { shopMoney { amount } }
+        }
+        pageInfo { hasNextPage }
+      }
+      fulfillments(first: 50) {
+        status displayStatus createdAt inTransitAt deliveredAt estimatedDeliveryAt
+        trackingInfo(first: 1) { company number }
+        fulfillmentLineItems(first: 50) { nodes { quantity lineItem { id } } }
+      }
+      refunds(first: 50) { processedAt note totalRefundedSet { shopMoney { amount } } }
+    }
+  }
+}
+"""
+
+_FINANCIAL = {"PARTIALLY_PAID": "pending", "EXPIRED": "voided"}  # the rest keep their name
+_SHIPMENT = {
+    "OUT_FOR_DELIVERY": "out_for_delivery",
+    "ATTEMPTED_DELIVERY": "attempted_delivery",
+    "DELIVERED": "delivered",
+    "PICKED_UP": "delivered",
+    "FAILURE": "failure",
+    "NOT_DELIVERED": "failure",
+}  # anything else has left the warehouse and not arrived: in_transit
+
 UPDATE_PRODUCT = """
 mutation UpdateProduct($product: ProductUpdateInput!) {
   productUpdate(product: $product) {
@@ -108,7 +151,7 @@ mutation SetMetafields($metafields: [MetafieldsSetInput!]!) {
 """
 
 
-class ShopifyClient(ShopClient):
+class ShopifyClient(ShopClient, OrderReader):
     def __init__(
         self,
         settings: ShopifySettings | None = None,
@@ -190,6 +233,19 @@ class ShopifyClient(ShopClient):
             "value": json.dumps(proposal),
         }
         self.mutate(SET_METAFIELDS, {"metafields": [metafield]})
+
+    def get_order(self, number: str) -> Order:
+        """Needs the scope `read_orders`, which covers the last 60 days; older orders also need
+        `read_all_orders`. Shopify returns no email without access to protected customer data.
+        """
+        if not re.fullmatch(r"#\d+", number):
+            raise OrderNotFoundError(f"no order {number!r}")
+        data = self.graphql(FIND_ORDER, {"query": f"name:'{number}'"})
+        _require_usd(data)
+        for node in data["orders"]["nodes"]:
+            if node["name"] == number:
+                return parse_order(node)
+        raise OrderNotFoundError(f"no order {number!r}")
 
     def _get(self, identifier: dict[str, str]) -> Product:
         data = self.graphql(GET_PRODUCT, {"identifier": identifier})
@@ -329,6 +385,100 @@ def parse_product(node: dict[str, Any]) -> Product:
         )
     except ValidationError as exc:
         raise ShopError(f"cannot read product {handle}: {exc}") from exc
+
+
+def parse_order(node: dict[str, Any]) -> Order:
+    """Map a `FindOrder` node onto the platform-independent Order."""
+    number = node["name"]
+    lines = node["lineItems"]["nodes"]
+    if node["lineItems"]["pageInfo"]["hasNextPage"]:
+        logger.warning("%s has more lines than one page; the rest are ignored", number)
+    # Order code tells lines apart by SKU, but a store may leave it out or sell it on two lines.
+    counts = Counter(line["sku"] for line in lines)
+    skus = {
+        line["id"]: line["sku"] if line["sku"] and counts[line["sku"]] == 1 else line["id"]
+        for line in lines
+    }
+    address = node["shippingAddress"] or {}
+    street = " ".join(filter(None, [address.get("address1"), address.get("address2")]))
+    cancellation = node["cancellation"] or {}
+    status = node["displayFinancialStatus"] or "PENDING"
+    try:
+        return Order.model_validate(
+            {
+                "id": node["id"],
+                "number": number,
+                "created_at": node["processedAt"],
+                "email": node["email"] or "",
+                "customer_id": node["customer"]["id"] if node["customer"] else None,
+                "lines": [
+                    {
+                        "sku": skus[line["id"]],
+                        "title": line["title"],
+                        "variant_title": line["variantTitle"] or "Default",
+                        "quantity": line["quantity"],
+                        "unit_price_usd": _amount(line["originalUnitPriceSet"]),
+                    }
+                    for line in lines
+                ],
+                "discount_usd": _amount(node["totalDiscountsSet"]),
+                "shipping_usd": _amount(node["totalShippingPriceSet"]),
+                "tax_usd": _amount(node["totalTaxSet"]),
+                "financial_status": _FINANCIAL.get(status, status.lower()),
+                "cancelled_at": node["cancelledAt"],
+                "cancel_reason": cancellation.get("staffNote")
+                or (node["cancelReason"] or "").lower(),
+                "shipments": [
+                    _shipment(f, skus)
+                    for f in node["fulfillments"]
+                    if f["status"] not in ("CANCELLED", "ERROR", "FAILURE")
+                    and f["fulfillmentLineItems"]["nodes"]
+                ],
+                "refunds": [
+                    {
+                        "created_at": refund["processedAt"],
+                        "amount_usd": _amount(refund["totalRefundedSet"]),
+                        "reason": refund["note"] or "",
+                    }
+                    for refund in node["refunds"]
+                    if float(_amount(refund["totalRefundedSet"])) > 0
+                ],
+                "shipping_address": {
+                    "name": address.get("name") or "",
+                    "street": street,
+                    "city": address.get("city") or "",
+                    "state": address.get("provinceCode") or "",
+                    "postal_code": address.get("zip") or "",
+                    "country": address.get("countryCodeV2") or "",
+                },
+                "note": node["note"] or "",
+            }
+        )
+    except ValidationError as exc:
+        # The input values are left out: they are a customer's data, and this text gets logged.
+        problems = exc.errors(include_input=False, include_url=False)
+        raise ShopError(f"cannot read order {number}: {problems}") from None
+
+
+def _shipment(node: dict[str, Any], skus: dict[str, str]) -> dict[str, Any]:
+    tracking = node["trackingInfo"][0] if node["trackingInfo"] else {}
+    return {
+        "shipped_at": node["inTransitAt"] or node["createdAt"],
+        "status": _SHIPMENT.get(node["displayStatus"], "in_transit"),
+        "carrier": tracking.get("company") or "",
+        "tracking_number": tracking.get("number") or "",
+        "estimated_delivery_at": node["estimatedDeliveryAt"],
+        "delivered_at": node["deliveredAt"],
+        "items": [
+            {"sku": skus[item["lineItem"]["id"]], "quantity": item["quantity"]}
+            for item in node["fulfillmentLineItems"]["nodes"]
+            if item["quantity"] and item["lineItem"]["id"] in skus
+        ],
+    }
+
+
+def _amount(money: dict[str, Any] | None) -> str:
+    return money["shopMoney"]["amount"] if money else "0"
 
 
 def _require_usd(data: dict[str, Any]) -> None:
