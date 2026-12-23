@@ -329,6 +329,31 @@ shop-agent:
 - [ ] Run `seed_orders` on the development store: the user first adds the scopes and the protected
   customer data access listed in the shop-core README, then gives the OK. Start with `--limit 1`.
 
+### Start here in a new session (state on 2026-12-23)
+
+All three projects are built, pushed and published on Upwork and Contra. Nothing is half done. What is
+left, in this order:
+
+1. **Upwork account (the user only):** buy Connects, then verify identity; until then the profile
+   is private. After that: saved searches and the first 3-5 proposals (plan, sections 4 and 5).
+2. **shop-agent on the real development store:** worth doing before the first client of Contra
+   service 3, because the assistant has only run on the sample store. The user starts it with
+   "làm mục 3". Steps:
+   a. In the Dev Dashboard the user adds the order and customer scopes and the protected customer
+      data access to the app "Product Content" (list in `packages/shop-core/README.md`, "Sample
+      orders"), releases the version and approves it in the store. Guide them page by page.
+   b. With their OK to write to the store: `uv run python -m shop_core.seed_orders --dry-run`, then
+      `--limit 1`, check that order, then all 40 (about 9 minutes).
+   c. Ask the assistant about seeded orders:
+      `uv run --env-file projects/workflow-automation/.env python -m shop_agent serve --shop shopify`
+      (needs `SHOP_AGENT_API_KEY`; costs API money, so agree on a limit first; the 1.50 USD
+      agreed for shop-agent had about 0.60 left).
+   d. Update the "not tried with a real store" lines: shop-agent and shop-core READMEs, profile
+      item D, this file.
+3. **Optional, ask first:** real Telegram alerts; the widget on the store theme (needs a public
+   https address); deploying `site/`; the GitHub repo description, which still says "LLM
+   integration and workflow automation demos".
+
 Open items:
 - GitHub: public repo https://github.com/jenazu/ai-portfolio (account jenazu, gh CLI logged
   in). Commits use the noreply email 100978931+jenazu@users.noreply.github.com (set in this
@@ -349,28 +374,27 @@ Open items:
   1280 px). Display name "Tuan Nghia" (the user's choice). Contact links point to the real
   profiles (2026-12-20): Upwork https://www.upwork.com/freelancers/~012834037008b8fef0
   (private until the user verifies identity, which needs a Connects purchase) and Contra
-  https://contra.com/tuan_pham_qt2hlm5e (live: projects A and B, two services).
+  https://contra.com/tuan_pham_qt2hlm5e (live).
   Not deployed: GitHub Pages needs a remote repo and a Pages workflow, since Pages serves
-  only `/` or `/docs` without one. Update the project cards as projects 2 and 3 land.
-- Freelance profiles (state 2026-12-20). Copy-paste texts, prices and account notes are in
+  only `/` or `/docs` without one. All three project cards are up to date (2026-12-23).
+- Freelance profiles (state 2026-12-23). Copy-paste texts, prices and account notes are in
   `../freelance-profiles/profile-kit.md`, outside the repo because it holds personal
   details: never copy it into the repo. Images for the profiles are in
   `../freelance-profiles/images/` (`pipeline.png`, `llm-core.png`, HTML sources beside them).
-  - Contra: live. Projects "AI Email & Form Triage + n8n Workflow" (item A) and
-    "Provider-Agnostic LLM Client with Costs" (item B); services "AI Triage for Inbound
-    Emails & Web Forms" (USD 600, 3 weeks) and "LLM Feature Audit: Accuracy & Cost Report"
-    (USD 250, 1 week); rate band USD 25-50/hr (Contra's lowest band).
-  - Upwork: profile created, rate USD 20/hr, "Less than 30 hrs/week", item A in the
-    portfolio. Still private: Upwork requires buying Connects (Starter pack USD 15 for
+  - Contra: live. Four projects (items A to D) and three services: "AI Triage for Inbound
+    Emails & Web Forms" (USD 600, 3 weeks), "LLM Feature Audit: Accuracy & Cost Report"
+    (USD 250, 1 week) and "AI Support Assistant for Your Shopify Store" (USD 800, 4 weeks); rate band USD 25-50/hr (Contra's lowest band).
+  - Upwork: profile created, rate USD 20/hr, "Less than 30 hrs/week", items A, C and D in
+    the portfolio. Still private: Upwork requires buying Connects (Starter pack USD 15 for
     100) before identity verification. The user does the purchase, the ID check and the
     GitHub link; Claude never pays or enters credentials.
   - When both profiles are public, nothing on the site needs to change (links are final).
 - product-content steps 1-8, with `packages/shop-core` and the `llm-core` changes, were
   committed and pushed on 2026-12-22 with the user's OK. Keep asking before each commit.
 - Item C (product-content) was published on Upwork and Contra on 2026-12-22.
-- shop-agent steps 1-8 are committed locally and not pushed (2026-12-23); ask before pushing.
-- Next, each needs the user's OK: push, then publish item D and Contra service 3. The site card and
-  item D link to GitHub, so push first. The user's overall freelance plan is
+- shop-agent steps 1-8 were pushed on 2026-12-23 with the user's OK. Keep asking before each push.
+- Item D was published on Upwork and Contra on 2026-12-23. Contra service 3 (USD 800,
+  4 weeks) was published the same day. The user's overall freelance plan is
   `../freelance-profiles/freelance-plan.md`.
 - Positioning changed 2026-12-21 to Shopify / e-commerce + AI automation (the user's
   decision after Upwork scans). New title, overview v2, skills list and job-search notes are
