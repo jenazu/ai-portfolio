@@ -38,3 +38,5 @@ def test_dry_run_chat(capsys, tmp_path, monkeypatch):
     out = capsys.readouterr().out
     assert "Harbor Dining Table" in out and "cove-linen-sofa" in out
     assert "2 turns, 4 model calls" in out
+    assert main(["chat", "--dry-run", "-m", f"Cancel order 3037, {message[-25:]}"]) == 0
+    assert "-> team (change_or_cancel_order" in capsys.readouterr().out

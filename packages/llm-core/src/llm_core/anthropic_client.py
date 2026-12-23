@@ -41,14 +41,15 @@ class AnthropicClient(LLMClient):
         self.settings = settings or AnthropicSettings()
         self._cache_system = cache_system
         self._cache_messages = cache_messages
-        if self.settings.anthropic_api_key is None:
+        key = self.settings.anthropic_api_key
+        if key is None or not key.get_secret_value().strip():  # "" is an unfilled .env line
             raise LLMConfigError("ANTHROPIC_API_KEY is not set (add it to .env)")
         self._http = http_client or httpx.Client(
             base_url=self.settings.anthropic_base_url,
             timeout=self.settings.anthropic_timeout_s,
         )
         self._headers = {
-            "Authorization": f"Bearer {self.settings.anthropic_api_key.get_secret_value()}",
+            "Authorization": f"Bearer {key.get_secret_value()}",
             "anthropic-version": self.settings.anthropic_version,
             "content-type": "application/json",
         }

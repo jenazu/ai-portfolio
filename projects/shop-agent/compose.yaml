@@ -1,0 +1,67 @@
+# Run from this folder:
+#   docker compose up --build            live (needs ANTHROPIC_API_KEY in .env)
+#   DRY_RUN=1 docker compose up --build  fake model, no key ($env:DRY_RUN=1 in PowerShell)
+#   docker compose --profile n8n up --build   also start n8n with the alerts workflow
+# Demo store page: http://localhost:8002   API docs: /docs   n8n editor: http://localhost:5678
+
+name: shop-agent
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: projects/shop-agent/Dockerfile
+    image: shop-agent:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DRY_RUN: ${DRY_RUN:-}
+      SHOP_AGENT_API_KEY: ${SHOP_AGENT_API_KEY:-}
+      SHOP_AGENT_DB_PATH: /data/chats.db
+      HANDOFF_WEBHOOK_URL: ${HANDOFF_WEBHOOK_URL:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+    ports:
+      - "127.0.0.1:${API_PORT:-8002}:8002"
+    volumes:
+      - chats:/data
+    # Not `unless-stopped`: a missing API key should stop with its message, not loop.
+    restart: on-failure:2
+
+  # Optional: sends handoffs and low-stock alerts to Telegram.
+  n8n:
+    image: n8nio/n8n:3.6.8
+    profiles: ["n8n"]
+    depends_on:
+      api:
+        condition: service_healthy
+    # Import (and activate) the bundled workflow on every start; the fixed id makes it an update.
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        n8n import:workflow --input=/workflows/workflow.json
+        && n8n publish:workflow --id=wfShopAlerts01
+        && exec n8n start
+    environment:
+      SHOP_AGENT_API_KEY: ${SHOP_AGENT_API_KEY:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      LOW_STOCK_BELOW: ${LOW_STOCK_BELOW:-5}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TELEGRAM_API_URL: ${TELEGRAM_API_URL:-https://api.telegram.org}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"  # the workflow reads the values above
+      WEBHOOK_URL: http://localhost:${N8N_PORT:-5678}/
+      GENERIC_TIMEZONE: ${GENERIC_TIMEZONE:-UTC}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+    restart: unless-stopped
+
+volumes:
+  chats:
+  n8n-data:

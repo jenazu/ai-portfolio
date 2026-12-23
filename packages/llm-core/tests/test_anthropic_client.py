@@ -122,5 +122,6 @@ def test_non_retryable_error_raises_with_message():
 
 
 def test_missing_api_key():
-    with pytest.raises(LLMConfigError):
-        AnthropicClient(settings=AnthropicSettings(_env_file=None, anthropic_api_key=None))
+    for key in (None, "", " "):  # an unfilled line in .env gives ""
+        with pytest.raises(LLMConfigError):
+            AnthropicClient(settings=AnthropicSettings(_env_file=None, anthropic_api_key=key))
