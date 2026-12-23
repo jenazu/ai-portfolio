@@ -8,7 +8,7 @@ from pydantic import SecretStr
 
 from shop_core import SAMPLE_NOW, OrderNotFoundError, ShopError, ShopifyClient, ShopifySettings
 from shop_core import load_orders as load
-from shop_core.seed_orders import SECONDS_PER_ORDER, order_input, seed_orders
+from shop_core.seed_orders import CREATE_REFUND, SECONDS_PER_ORDER, order_input, seed_orders
 from shop_core.shopify import parse_order
 
 ORDERS = {order.number: order for order in load()}
@@ -266,7 +266,9 @@ def test_seed_refunds_and_cancels():
     store = Store()
     orders = [ORDERS[number] for number in ("#3005", "#3019", "#3034")]
     seed_orders(store.client, orders, now=SAMPLE_NOW)
-    [refund] = [v["input"] for name, v in store.calls if name == "refundCreate"]
+    [call] = [v for name, v in store.calls if name == "refundCreate"]
+    refund = call["input"]
+    assert call["key"] and "@idempotent(key: $key)" in CREATE_REFUND
     assert refund["transactions"][0]["amount"] == "159.43" and refund["notify"] is False
     paid, voided = [v for name, v in store.calls if name == "orderCancel"]
     assert paid["refundMethod"] and paid["reason"] == "CUSTOMER"

@@ -15,6 +15,7 @@ import argparse
 import logging
 import sys
 import time
+import uuid
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -72,8 +73,8 @@ mutation CreateEvent($event: FulfillmentEventInput!) {
 """
 
 CREATE_REFUND = """
-mutation CreateRefund($input: RefundInput!) {
-  refundCreate(input: $input) {
+mutation CreateRefund($input: RefundInput!, $key: String!) {
+  refundCreate(input: $input) @idempotent(key: $key) {
     refund { id }
     userErrors { field message }
   }
@@ -168,7 +169,8 @@ def _create(
                     "processedAt": _time(refund.created_at, shift),
                     "transactions": [transaction],
                 }
-                client.mutate(CREATE_REFUND, {"input": body})
+                # Shopify requires the key; a retry of the request sends the same one.
+                client.mutate(CREATE_REFUND, {"input": body, "key": str(uuid.uuid4())})
     except ShopError as exc:
         # A second run would skip the order, because its number exists.
         raise ShopError(
