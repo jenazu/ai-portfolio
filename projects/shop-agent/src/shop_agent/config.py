@@ -12,6 +12,7 @@ ENV_FILES = (REPO_DIR / ".env", PROJECT_DIR / ".env")  # the project's own file 
 
 POLICIES_DIR = PROJECT_DIR / "policies"
 TRACE_PATH = PROJECT_DIR / "logs" / "chat.jsonl"
+EVAL_DIR = PROJECT_DIR / "out" / "eval"
 
 STORE_NAME = "Harbor & Pine Interiors"
 DEFAULT_MODEL = "claude-sonnet-5-6"

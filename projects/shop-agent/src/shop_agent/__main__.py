@@ -1,4 +1,4 @@
-"""Command line: `uv run python -m shop_agent {chat,orders,policies}`."""
+"""Command line: `uv run python -m shop_agent {chat,eval,orders,policies}`."""
 
 from __future__ import annotations
 
@@ -6,13 +6,15 @@ import argparse
 import logging
 import sys
 from collections.abc import Iterator
+from pathlib import Path
 
 from llm_core import CostTracker, LLMError
 from shop_core import SAMPLE_NOW, FakeShop, Order, load_orders
 
 from .agent import DEFAULT_EFFORT, Chat, Limits
-from .config import DEFAULT_MODEL, TRACE_PATH, make_llm
+from .config import DEFAULT_MODEL, EVAL_DIR, TRACE_PATH, make_llm
 from .dry_run import rule_llm
+from .evaluate import Report, format_report, load_conversations, run_eval
 from .policies import load_policies, policy_prompt
 from .trace import Trace
 
@@ -66,6 +68,38 @@ def _typed() -> Iterator[str]:
         if not text.strip():
             return
         yield text
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    """Run the labeled conversations, or score a saved run again without calling a model."""
+    conversations = load_conversations()
+    if args.rescore:
+        report = Report.model_validate_json(args.rescore.read_bytes())
+        print(format_report(report, conversations, transcripts=args.transcripts))
+        return 0
+    chosen = [
+        item
+        for item in conversations.values()
+        if args.split in (item.split, "all") and (not args.id or item.id in args.id)
+    ]
+    if not chosen:
+        print("FAILED: no conversation matches --split and --id", file=sys.stderr)
+        return 1
+    tracker = CostTracker(budget_usd=args.budget)
+    try:
+        llm = rule_llm(tracker) if args.dry_run else make_llm(model=args.model, tracker=tracker)
+    except LLMError as exc:
+        print(f"FAILED: {exc}", file=sys.stderr)
+        return 2
+    report = run_eval(chosen, llm, effort=args.effort, repeat=args.repeat)
+    print(format_report(report, conversations, transcripts=args.transcripts))
+    print(f"\n{tracker.calls} model calls, ${tracker.cost_usd:.4f} in total")
+    if not args.dry_run:
+        path = EVAL_DIR / f"{report.prompt_version}-{args.model}-{args.effort}-{args.split}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+        print(f"Saved to {path}")
+    return 0
 
 
 def cmd_orders(args: argparse.Namespace) -> int:
@@ -125,6 +159,19 @@ def main(argv: list[str] | None = None) -> int:
     chat.add_argument("--budget", type=float, default=0.20, help="Stop above this USD.")
     chat.add_argument("--dry-run", action="store_true", help="Fake model; no API key.")
     chat.set_defaults(run=cmd_chat)
+    evaluate = sub.add_parser("eval", help="Score the assistant on labeled conversations.")
+    evaluate.add_argument("--model", default=DEFAULT_MODEL)
+    evaluate.add_argument(
+        "--effort", default=DEFAULT_EFFORT, choices=["low", "medium", "high", "xhigh", "max"]
+    )
+    evaluate.add_argument("--split", default="all", choices=["dev", "test", "all"])
+    evaluate.add_argument("--id", action="append", help="Only this conversation (repeatable).")
+    evaluate.add_argument("--repeat", type=int, default=1)
+    evaluate.add_argument("--budget", type=float, default=0.50, help="Stop above this USD.")
+    evaluate.add_argument("--transcripts", action="store_true", help="Print passed ones too.")
+    evaluate.add_argument("--rescore", type=Path, help="Score this saved run again, for free.")
+    evaluate.add_argument("--dry-run", action="store_true", help="Fake model; no API key.")
+    evaluate.set_defaults(run=cmd_eval)
     orders = sub.add_parser("orders", help="Show the sample orders the assistant answers about.")
     orders.add_argument("number", nargs="?", help="Print this order in full, for example 3028.")
     orders.set_defaults(run=cmd_orders)
